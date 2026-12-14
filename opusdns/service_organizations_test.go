@@ -379,11 +379,11 @@ func TestOrganizationsService_UpdateOrganization(t *testing.T) {
 		assert.Equal(t, "PATCH", r.Method)
 		assert.Equal(t, "/v1/organizations/organization_123", r.URL.Path)
 
-		// Only OrganizationUpdate properties go out: tax_rate does, the
-		// deprecated currency does not.
+		// Only OrganizationUpdate properties go out: the deprecated tax_rate
+		// and currency do not.
 		var body map[string]interface{}
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
-		assert.Equal(t, map[string]interface{}{"name": newName, "tax_rate": "0.19"}, body)
+		assert.Equal(t, map[string]interface{}{"name": newName}, body)
 
 		_ = json.NewEncoder(w).Encode(models.Organization{
 			OrganizationID: "organization_123",
@@ -398,8 +398,8 @@ func TestOrganizationsService_UpdateOrganization(t *testing.T) {
 	eur := models.CurrencyEUR
 	org, err := client.Organizations.UpdateOrganization(context.Background(), models.OrganizationID("organization_123"), &models.OrganizationUpdateRequest{
 		Name:     &newName,
-		TaxRate:  models.StringPtr("0.19"),
-		Currency: &eur, //nolint:staticcheck // deprecated on purpose: proves it is not sent
+		TaxRate:  models.StringPtr("0.19"), //nolint:staticcheck // deprecated on purpose: proves it is not sent
+		Currency: &eur,                     //nolint:staticcheck // deprecated on purpose: proves it is not sent
 	})
 	require.NoError(t, err)
 	require.NotNil(t, org)
