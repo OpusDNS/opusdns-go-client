@@ -63,6 +63,10 @@ const (
 	// StatusTagTypeRegistrantChangeLocked marks a domain under the transfer
 	// lock that follows a change of registrant.
 	StatusTagTypeRegistrantChangeLocked StatusTagType = "REGISTRANT_CHANGE_LOCKED"
+
+	// StatusTagTypeUpdatePending marks a domain whose earlier update is still
+	// pending at the registry.
+	StatusTagTypeUpdatePending StatusTagType = "UPDATE_PENDING"
 )
 
 // StatusTagResponse represents a system-managed status tag on a resource.

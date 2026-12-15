@@ -427,17 +427,19 @@ type BillingTransactionID = TypeID
 type BillingTransactionProductType string
 
 const (
-	BillingProductTypeDomain           BillingTransactionProductType = "domain"
-	BillingProductTypeZones            BillingTransactionProductType = "zones"
-	BillingProductTypeEmailForward     BillingTransactionProductType = "email_forward"
-	BillingProductTypeDomainForward    BillingTransactionProductType = "domain_forward"
-	BillingProductTypeAccountWallet    BillingTransactionProductType = "account_wallet"
-	BillingProductTypeVanityNameserver BillingTransactionProductType = "vanity_nameserver"
-	BillingProductTypeWhitelabel       BillingTransactionProductType = "whitelabel_branding"
-	BillingProductTypeWhitelabelPlus   BillingTransactionProductType = "whitelabel_branding_plus"
-	BillingProductTypeRASDomain        BillingTransactionProductType = "ras_domain_lifecycle"
-	BillingProductTypeAMSDomain        BillingTransactionProductType = "ams_domain_lifecycle"
-	BillingProductTypeAMSMaintenance   BillingTransactionProductType = "ams_maintenance_fee"
+	BillingProductTypeDomain                    BillingTransactionProductType = "domain"
+	BillingProductTypeZones                     BillingTransactionProductType = "zones"
+	BillingProductTypeEmailForward              BillingTransactionProductType = "email_forward"
+	BillingProductTypeDomainForward             BillingTransactionProductType = "domain_forward"
+	BillingProductTypeAccountWallet             BillingTransactionProductType = "account_wallet"
+	BillingProductTypeVanityNameserver          BillingTransactionProductType = "vanity_nameserver"
+	BillingProductTypeWhitelabel                BillingTransactionProductType = "whitelabel_branding"
+	BillingProductTypeWhitelabelPlus            BillingTransactionProductType = "whitelabel_branding_plus"
+	BillingProductTypeRASDomain                 BillingTransactionProductType = "ras_domain_lifecycle"
+	BillingProductTypeAMSDomain                 BillingTransactionProductType = "ams_domain_lifecycle"
+	BillingProductTypeAMSMaintenance            BillingTransactionProductType = "ams_maintenance_fee"
+	BillingProductTypeDEAuthInfo2               BillingTransactionProductType = "de_authinfo2"
+	BillingProductTypeMarketplaceDomainPurchase BillingTransactionProductType = "marketplace_domain_purchase"
 )
 
 // BillingTransactionAction represents the action in a transaction.

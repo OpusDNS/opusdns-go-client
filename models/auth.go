@@ -18,6 +18,9 @@ const (
 
 	// OrganizationCredentialStatusRevoked indicates the API key has been revoked.
 	OrganizationCredentialStatusRevoked OrganizationCredentialStatus = "revoked"
+
+	// OrganizationCredentialStatusSuspended indicates the API key is suspended.
+	OrganizationCredentialStatusSuspended OrganizationCredentialStatus = "suspended"
 )
 
 // OrganizationCredential represents an API key (organization credential), including

@@ -122,11 +122,12 @@ const (
 type DomainSortField string
 
 const (
-	DomainSortByName         DomainSortField = "name"
-	DomainSortByCreatedOn    DomainSortField = "created_on"
-	DomainSortByUpdatedOn    DomainSortField = "updated_on"
-	DomainSortByExpiresOn    DomainSortField = "expires_on"
-	DomainSortByRegisteredOn DomainSortField = "registered_on"
+	DomainSortByName          DomainSortField = "name"
+	DomainSortByCreatedOn     DomainSortField = "created_on"
+	DomainSortByUpdatedOn     DomainSortField = "updated_on"
+	DomainSortByExpiresOn     DomainSortField = "expires_on"
+	DomainSortByRegisteredOn  DomainSortField = "registered_on"
+	DomainSortByTransferredOn DomainSortField = "transferred_on"
 )
 
 // DomainClientStatus represents an EPP client status that can be set on a domain.
@@ -382,13 +383,21 @@ const (
 	RegistrantChangeStatusPendingConfirmation RegistrantChangeStatus = "pending_confirmation"
 	RegistrantChangeStatusConfirmed           RegistrantChangeStatus = "confirmed"
 	RegistrantChangeStatusExecuting           RegistrantChangeStatus = "executing"
-	RegistrantChangeStatusRegistryPending     RegistrantChangeStatus = "registry_pending"
-	RegistrantChangeStatusCompleted           RegistrantChangeStatus = "completed"
-	RegistrantChangeStatusNotMaterial         RegistrantChangeStatus = "not_material"
-	RegistrantChangeStatusExpired             RegistrantChangeStatus = "expired"
-	RegistrantChangeStatusCanceled            RegistrantChangeStatus = "canceled"
-	RegistrantChangeStatusRejected            RegistrantChangeStatus = "rejected"
-	RegistrantChangeStatusFailed              RegistrantChangeStatus = "failed"
+	RegistrantChangeStatusPendingRegistry     RegistrantChangeStatus = "pending_registry"
+	RegistrantChangeStatusPendingManual       RegistrantChangeStatus = "pending_manual"
+
+	// RegistrantChangeStatusRegistryPending is a value the API does not send.
+	//
+	// Deprecated: The API sends "pending_registry" for a change waiting on the
+	// registry. Use RegistrantChangeStatusPendingRegistry.
+	RegistrantChangeStatusRegistryPending RegistrantChangeStatus = "registry_pending"
+
+	RegistrantChangeStatusCompleted   RegistrantChangeStatus = "completed"
+	RegistrantChangeStatusNotMaterial RegistrantChangeStatus = "not_material"
+	RegistrantChangeStatusExpired     RegistrantChangeStatus = "expired"
+	RegistrantChangeStatusCanceled    RegistrantChangeStatus = "canceled"
+	RegistrantChangeStatusRejected    RegistrantChangeStatus = "rejected"
+	RegistrantChangeStatusFailed      RegistrantChangeStatus = "failed"
 )
 
 // RegistrantChangeConfirmationMethod says how a registrant change was confirmed.
@@ -1042,6 +1051,7 @@ const (
 	DomainVerificationCloseDomainDeleted    DomainVerificationCloseReason = "DOMAIN_DELETED"
 	DomainVerificationCloseTransferredOut   DomainVerificationCloseReason = "TRANSFERRED_OUT"
 	DomainVerificationCloseTransferAborted  DomainVerificationCloseReason = "TRANSFER_ABORTED"
+	DomainVerificationClosePolicyWithdrawn  DomainVerificationCloseReason = "POLICY_WITHDRAWN"
 )
 
 // DomainVerification is one verification case of a domain, active or closed.

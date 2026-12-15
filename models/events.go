@@ -10,22 +10,23 @@ type EventID = TypeID
 type EventType string
 
 const (
-	EventTypeRegistration        EventType = "REGISTRATION"
-	EventTypeRenewal             EventType = "RENEWAL"
-	EventTypeModification        EventType = "MODIFICATION"
-	EventTypeDeletion            EventType = "DELETION"
-	EventTypeInboundTransfer     EventType = "INBOUND_TRANSFER"
-	EventTypeOutboundTransfer    EventType = "OUTBOUND_TRANSFER"
-	EventTypeTransit             EventType = "TRANSIT"
-	EventTypeWithdraw            EventType = "WITHDRAW"
-	EventTypeVerification        EventType = "VERIFICATION"
-	EventTypeBalance             EventType = "BALANCE"
-	EventTypeVanityNSProvision   EventType = "VANITY_NS_PROVISION"
-	EventTypeVanityNSSuspension  EventType = "VANITY_NS_SUSPENSION"
-	EventTypeVanityNSRestoration EventType = "VANITY_NS_RESTORATION"
-	EventTypeVanityNSTermination EventType = "VANITY_NS_TERMINATION"
-	EventTypeClone               EventType = "CLONE"
-	EventTypeRegistrantChange    EventType = "REGISTRANT_CHANGE"
+	EventTypeRegistration              EventType = "REGISTRATION"
+	EventTypeRenewal                   EventType = "RENEWAL"
+	EventTypeModification              EventType = "MODIFICATION"
+	EventTypeDeletion                  EventType = "DELETION"
+	EventTypeInboundTransfer           EventType = "INBOUND_TRANSFER"
+	EventTypeOutboundTransfer          EventType = "OUTBOUND_TRANSFER"
+	EventTypeTransit                   EventType = "TRANSIT"
+	EventTypeWithdraw                  EventType = "WITHDRAW"
+	EventTypeVerification              EventType = "VERIFICATION"
+	EventTypeBalance                   EventType = "BALANCE"
+	EventTypeVanityNSProvision         EventType = "VANITY_NS_PROVISION"
+	EventTypeVanityNSSuspension        EventType = "VANITY_NS_SUSPENSION"
+	EventTypeVanityNSRestoration       EventType = "VANITY_NS_RESTORATION"
+	EventTypeVanityNSTermination       EventType = "VANITY_NS_TERMINATION"
+	EventTypeClone                     EventType = "CLONE"
+	EventTypeRegistrantChange          EventType = "REGISTRANT_CHANGE"
+	EventTypeMarketplaceDomainPurchase EventType = "MARKETPLACE_DOMAIN_PURCHASE"
 )
 
 // EventSubtype represents a more specific event subtype.
@@ -51,6 +52,8 @@ const (
 	EventObjectTypeVanityNSSet EventObjectType = "VANITY_NS_SET"
 	EventObjectTypeRaw         EventObjectType = "RAW"
 	EventObjectTypeUnknown     EventObjectType = "UNKNOWN"
+	EventObjectTypeOrder       EventObjectType = "ORDER"
+	EventObjectTypeDrained     EventObjectType = "DRAINED"
 )
 
 // EventVersion represents the schema version of event data.
@@ -284,6 +287,9 @@ const (
 	ObjectEventTypeBillingTransactionSucceeded ObjectEventType = "BILLING_TRANSACTION_SUCCEEDED"
 	ObjectEventTypeBillingTransactionFailed    ObjectEventType = "BILLING_TRANSACTION_FAILED"
 	ObjectEventTypeBillingTransactionCancelled ObjectEventType = "BILLING_TRANSACTION_CANCELLED"
+	ObjectEventTypeCanceled                    ObjectEventType = "CANCELED"
+	ObjectEventTypeDeactivated                 ObjectEventType = "DEACTIVATED"
+	ObjectEventTypeReactivated                 ObjectEventType = "REACTIVATED"
 )
 
 // ObjectLog represents a log entry for an object.

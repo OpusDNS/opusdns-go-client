@@ -47,6 +47,11 @@ const (
 	PermissionResourceAuditLogs           PermissionResource = "audit_logs"
 	PermissionResourceVanityNS            PermissionResource = "vanity_ns"
 	PermissionResourceAIConcierge         PermissionResource = "ai_concierge"
+	PermissionResourceAIConciergeWaitlist PermissionResource = "ai_concierge_waitlist"
+	PermissionResourceCustomFields        PermissionResource = "custom_fields"
+	PermissionResourceDomainAuthCodes     PermissionResource = "domain_auth_codes"
+	PermissionResourceSSOSCIM             PermissionResource = "sso_scim"
+	PermissionResourceWhitelabelBranding  PermissionResource = "whitelabel_branding"
 )
 
 // PermissionScope is the scope (level of access) a permission grants.
