@@ -112,3 +112,43 @@ type ObjectCustomField struct {
 	// object has none.
 	Value interface{} `json:"value"`
 }
+
+// CustomFieldValue sets one custom field of an object: in DomainCreateRequest
+// and DomainTransferRequest (CustomFieldInitialValue), and in
+// CustomFieldChanges.Add (CustomFieldValueSet). Name the field by
+// CustomFieldID, which is preferred, or by Key.
+type CustomFieldValue struct {
+	// CustomFieldID is the field's identifier; preferred over Key.
+	CustomFieldID CustomFieldID `json:"custom_field_id,omitempty"`
+
+	// Key is the field's key, resolved to the organization's own field
+	// first, then to the nearest ancestor's.
+	Key string `json:"key,omitempty"`
+
+	// Value is the value to set, any JSON type, validated for the field's
+	// type. It is always sent: nil sends null, which leaves the field empty
+	// on a create or transfer instead of giving it its default, and removes
+	// the value in CustomFieldChanges.Add.
+	Value interface{} `json:"value"`
+}
+
+// CustomFieldRef names one custom field, by CustomFieldID or by Key.
+type CustomFieldRef struct {
+	// CustomFieldID is the field's identifier; preferred over Key.
+	CustomFieldID CustomFieldID `json:"custom_field_id,omitempty"`
+
+	// Key is the field's key, resolved to the organization's own field
+	// first, then to the nearest ancestor's.
+	Key string `json:"key,omitempty"`
+}
+
+// CustomFieldChanges sets and removes custom field values of one object in
+// DomainUpdateRequest. A field left out keeps its value.
+type CustomFieldChanges struct {
+	// Add are values to set, replacing a value the field already has.
+	Add []CustomFieldValue `json:"add,omitempty"`
+
+	// Remove are fields whose value to remove; a required field cannot be
+	// removed.
+	Remove []CustomFieldRef `json:"remove,omitempty"`
+}

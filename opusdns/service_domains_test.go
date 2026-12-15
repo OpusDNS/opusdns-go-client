@@ -366,7 +366,12 @@ func TestDomainsService_CreateDomain(t *testing.T) {
 			"period": {"value": 1, "unit": "y"},
 			"claims_notice_acceptance_hash": "a1b2c3",
 			"expected_price": "1250.00",
-			"attributes": {"nic_it_compliance_confirmation": "true", "auto_renew_period": "monthly"}
+			"attributes": {"nic_it_compliance_confirmation": "true", "auto_renew_period": "monthly"},
+			"custom_fields": [
+				{"custom_field_id": "custom_field_01h45ytscbebyvny4gc8cr8ma2", "value": "ACME-42"},
+				{"key": "cost_center", "value": 1200},
+				{"key": "notes", "value": null}
+			]
 		}`, string(body))
 
 		w.WriteHeader(http.StatusCreated)
@@ -390,6 +395,11 @@ func TestDomainsService_CreateDomain(t *testing.T) {
 			models.DomainAttributeNicITComplianceConfirmation: "true",
 			models.DomainAttributeAutoRenewPeriod:             models.AutoRenewPeriodMonthly,
 		},
+		CustomFields: []models.CustomFieldValue{
+			{CustomFieldID: "custom_field_01h45ytscbebyvny4gc8cr8ma2", Value: "ACME-42"},
+			{Key: "cost_center", Value: 1200},
+			{Key: "notes"},
+		},
 	})
 
 	require.NoError(t, err)
@@ -407,7 +417,11 @@ func TestDomainsService_UpdateDomain(t *testing.T) {
 		assert.JSONEq(t, `{
 			"statuses": ["clientUpdateProhibited"],
 			"auth_code": "n3w-c0de",
-			"attributes": {"punktum_dk_terms_acceptance": "true", "auto_renew_period": "yearly"}
+			"attributes": {"punktum_dk_terms_acceptance": "true", "auto_renew_period": "yearly"},
+			"custom_fields": {
+				"add": [{"key": "cost_center", "value": 1300}],
+				"remove": [{"custom_field_id": "custom_field_01h45ytscbebyvny4gc8cr8ma2"}, {"key": "notes"}]
+			}
 		}`, string(body))
 
 		_, _ = w.Write([]byte(`{"domain_id":"domain_01h45ytscbebyvny4gc8cr8ma2","name":"example.dk","sld":"example","tld":"dk","roid":"D1-DK"}`))
@@ -423,6 +437,10 @@ func TestDomainsService_UpdateDomain(t *testing.T) {
 		Attributes: map[models.DomainAttributeKey]string{
 			models.DomainAttributePunktumDKTermsAcceptance: "true",
 			models.DomainAttributeAutoRenewPeriod:          models.AutoRenewPeriodYearly,
+		},
+		CustomFields: &models.CustomFieldChanges{
+			Add:    []models.CustomFieldValue{{Key: "cost_center", Value: 1300}},
+			Remove: []models.CustomFieldRef{{CustomFieldID: "custom_field_01h45ytscbebyvny4gc8cr8ma2"}, {Key: "notes"}},
 		},
 	})
 
@@ -462,7 +480,8 @@ func TestDomainsService_TransferDomain(t *testing.T) {
 				"period": {"value": 1, "unit": "y"},
 				"create_zone": true,
 				"expected_price": "12.50",
-				"attributes": {"nic_it_compliance_confirmation": "true"}
+				"attributes": {"nic_it_compliance_confirmation": "true"},
+				"custom_fields": [{"key": "cost_center", "value": "1200"}]
 			}`, string(body))
 
 			w.WriteHeader(http.StatusCreated)
@@ -483,6 +502,7 @@ func TestDomainsService_TransferDomain(t *testing.T) {
 			Attributes: map[models.DomainAttributeKey]string{
 				models.DomainAttributeNicITComplianceConfirmation: "true",
 			},
+			CustomFields: []models.CustomFieldValue{{Key: "cost_center", Value: "1200"}},
 		})
 
 		require.NoError(t, err)

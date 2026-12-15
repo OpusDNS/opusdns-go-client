@@ -623,6 +623,11 @@ type DomainCreateRequest struct {
 	// one at registration, for example DomainAttributeNicITComplianceConfirmation
 	// for .it.
 	Attributes map[DomainAttributeKey]string `json:"attributes,omitempty"`
+
+	// CustomFields are custom field values, each validated for its field's
+	// type. A field left out takes its default. The API refuses the request,
+	// naming the keys, when a required field would end up without a value.
+	CustomFields []CustomFieldValue `json:"custom_fields,omitempty"`
 }
 
 // ContactHandle represents a contact reference with optional attributes.
@@ -673,6 +678,10 @@ type DomainUpdateRequest struct {
 	// attribute. Attributes the registrant accepted at registration cannot be
 	// changed.
 	Attributes map[DomainAttributeKey]string `json:"attributes,omitempty"`
+
+	// CustomFields sets and removes custom field values. Nothing is sent to
+	// the registry for them.
+	CustomFields *CustomFieldChanges `json:"custom_fields,omitempty"`
 }
 
 // DomainTransferRequest represents a request to transfer a domain.
@@ -707,6 +716,11 @@ type DomainTransferRequest struct {
 	// Attributes are additional attributes of the domain, for example
 	// DomainAttributeNicITComplianceConfirmation for a .it transfer.
 	Attributes map[DomainAttributeKey]string `json:"attributes,omitempty"`
+
+	// CustomFields are custom field values, each validated for its field's
+	// type. A field left out takes its default. The API refuses the request,
+	// naming the keys, when a required field would end up without a value.
+	CustomFields []CustomFieldValue `json:"custom_fields,omitempty"`
 }
 
 // DomainRenewRequest represents a request to renew a domain.
