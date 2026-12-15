@@ -380,6 +380,32 @@ func TestDNSService_RRSetWrites(t *testing.T) {
 	})
 }
 
+func TestDNSService_PutRRSets_EmptySendsEmptyList(t *testing.T) {
+	for name, rrsets := range map[string][]models.RRSetCreate{
+		"nil":   nil,
+		"empty": {},
+	} {
+		t.Run(name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				assert.Equal(t, "PUT", r.Method)
+				assert.Equal(t, "/v1/dns/example.com/rrsets", r.URL.Path)
+
+				body, err := io.ReadAll(r.Body)
+				require.NoError(t, err)
+				assert.JSONEq(t, `{"rrsets": []}`, string(body))
+
+				w.WriteHeader(http.StatusNoContent)
+			}))
+			defer server.Close()
+
+			client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
+			require.NoError(t, err)
+
+			require.NoError(t, client.DNS.PutRRSets(context.Background(), "example.com", rrsets))
+		})
+	}
+}
+
 func TestDNSService_UpsertRecord(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "PATCH", r.Method)
