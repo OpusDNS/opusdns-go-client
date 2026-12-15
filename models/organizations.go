@@ -95,6 +95,9 @@ type Organization struct {
 	TaxIDType *string `json:"tax_id_type,omitempty"`
 
 	// TaxRate is the tax rate for the organization.
+	//
+	// Deprecated: It has no effect on billing and the API will stop returning
+	// it. The tax charged on a transaction is that transaction's TaxRate.
 	TaxRate *string `json:"tax_rate,omitempty"`
 
 	// Currency is the currency used by the organization.
@@ -211,7 +214,11 @@ type OrganizationCreateRequest struct {
 	TaxIDType *string `json:"tax_id_type,omitempty"`
 
 	// TaxRate is the tax rate for the organization.
-	TaxRate *string `json:"tax_rate,omitempty"`
+	//
+	// Deprecated: It has no effect on billing and the API ignores it, so the
+	// client no longer sends this field. The tax charged on a transaction is
+	// that transaction's TaxRate.
+	TaxRate *string `json:"-"`
 
 	// Currency is the currency used by the organization.
 	Currency *Currency `json:"currency,omitempty"`
@@ -264,7 +271,11 @@ type OrganizationUpdateRequest struct {
 
 	// TaxRate is the tax rate for the organization, as a decimal string
 	// (e.g. "0.19").
-	TaxRate *string `json:"tax_rate,omitempty"`
+	//
+	// Deprecated: It has no effect on billing and the API ignores it, so the
+	// client no longer sends this field. The tax charged on a transaction is
+	// that transaction's TaxRate.
+	TaxRate *string `json:"-"`
 
 	// Currency is the currency used by the organization.
 	//

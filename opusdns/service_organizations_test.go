@@ -98,6 +98,41 @@ func TestOrganizationsService_CreateOrganization(t *testing.T) {
 	assert.Equal(t, "Example Child", org.Name)
 }
 
+func TestOrganizationsService_CreateOrganization_DoesNotSendTaxRate(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "POST", r.Method)
+		assert.Equal(t, "/v1/organizations", r.URL.Path)
+
+		// The deprecated tax_rate is ignored by the API, so it is not sent.
+		var body map[string]interface{}
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+		assert.Equal(t, map[string]interface{}{"name": "Example Child"}, body)
+
+		// Organization: the API still returns the deprecated tax_rate for now.
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{
+			"organization_id": "organization_123",
+			"name": "Example Child",
+			"tax_rate": "0.19"
+		}`))
+	}))
+	defer server.Close()
+
+	client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
+	require.NoError(t, err)
+
+	org, err := client.Organizations.CreateOrganization(context.Background(), &models.OrganizationCreateRequest{
+		Name:    "Example Child",
+		TaxRate: models.StringPtr("0.19"), //nolint:staticcheck // deprecated on purpose: proves it is not sent
+	})
+	require.NoError(t, err)
+	require.NotNil(t, org)
+	assert.Equal(t, models.OrganizationID("organization_123"), org.OrganizationID)
+	// Still decoded while the API returns it.
+	require.NotNil(t, org.TaxRate)        //nolint:staticcheck // deprecated on purpose: proves it still decodes
+	assert.Equal(t, "0.19", *org.TaxRate) //nolint:staticcheck // deprecated on purpose: proves it still decodes
+}
+
 func TestOrganizationsService_DeleteOrganization(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "DELETE", r.Method)
@@ -379,11 +414,11 @@ func TestOrganizationsService_UpdateOrganization(t *testing.T) {
 		assert.Equal(t, "PATCH", r.Method)
 		assert.Equal(t, "/v1/organizations/organization_123", r.URL.Path)
 
-		// Only OrganizationUpdate properties go out: tax_rate does, the
-		// deprecated currency does not.
+		// Only OrganizationUpdate properties go out: the deprecated tax_rate
+		// and currency do not.
 		var body map[string]interface{}
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
-		assert.Equal(t, map[string]interface{}{"name": newName, "tax_rate": "0.19"}, body)
+		assert.Equal(t, map[string]interface{}{"name": newName}, body)
 
 		_ = json.NewEncoder(w).Encode(models.Organization{
 			OrganizationID: "organization_123",
@@ -398,8 +433,8 @@ func TestOrganizationsService_UpdateOrganization(t *testing.T) {
 	eur := models.CurrencyEUR
 	org, err := client.Organizations.UpdateOrganization(context.Background(), models.OrganizationID("organization_123"), &models.OrganizationUpdateRequest{
 		Name:     &newName,
-		TaxRate:  models.StringPtr("0.19"),
-		Currency: &eur, //nolint:staticcheck // deprecated on purpose: proves it is not sent
+		TaxRate:  models.StringPtr("0.19"), //nolint:staticcheck // deprecated on purpose: proves it is not sent
+		Currency: &eur,                     //nolint:staticcheck // deprecated on purpose: proves it is not sent
 	})
 	require.NoError(t, err)
 	require.NotNil(t, org)
