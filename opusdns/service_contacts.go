@@ -184,7 +184,8 @@ func (s *ContactsService) DeleteContact(ctx context.Context, contactID models.Co
 // the caller to deliver itself.
 //
 // Deprecated: There is nothing to start: an ICANN verification case mails the
-// registrant when it opens. To mail the link again, use
+// registrant when it opens. Follow it with
+// DomainsService.ListDomainVerifications, and to mail the link again, use
 // DomainsService.ResendDomainVerification. The API removes the route from
 // sandbox on 5 January 2027 and from production on 12 January 2027.
 func (s *ContactsService) RequestVerification(ctx context.Context, contactID models.ContactID, verificationType models.VerificationType) (*models.ContactVerification, error) {
@@ -216,10 +217,11 @@ func (s *ContactsService) RequestVerification(ctx context.Context, contactID mod
 
 // GetVerificationStatus retrieves the verification status for a contact.
 //
-// Deprecated: Use ListContactVerificationCases for what the contact is asked
-// to verify, on which domains and by when, and GetContactVerifications for
-// what is verified. The API removes the route from sandbox on 5 January 2027
-// and from production on 12 January 2027.
+// Deprecated: Follow the verification through the domain's cases with
+// DomainsService.ListDomainVerifications. ListContactVerificationCases lists
+// what the contact is asked to verify, on which domains and by when, and
+// GetContactVerifications what is verified. The API removes the route from
+// sandbox on 5 January 2027 and from production on 12 January 2027.
 func (s *ContactsService) GetVerificationStatus(ctx context.Context, contactID models.ContactID) (*models.ContactVerification, error) {
 	path := s.client.http.BuildPath("contacts", url.PathEscape(string(contactID)), "verification")
 
@@ -239,6 +241,11 @@ func (s *ContactsService) GetVerificationStatus(ctx context.Context, contactID m
 // VerifyContact verifies a contact with the provided token. Its route is the
 // link in the verification mail, which stays when the per-contact
 // verification routes are removed.
+//
+// Deprecated: The API serves the route for the link in the verification mail
+// and marks it as not meant for integrations; it names no replacement. Leave
+// the link to the registrant, and follow the verification with
+// DomainsService.ListDomainVerifications.
 func (s *ContactsService) VerifyContact(ctx context.Context, req *models.ContactVerificationRequest) error {
 	if req == nil || req.Token == "" {
 		return &ValidationError{Field: "token", Message: "verification token is required"}

@@ -355,8 +355,9 @@ var httpMethodConsts = map[string]string{
 // extractClientRoutes reads every exported service method in this package and
 // derives the route it calls, from its single BuildPath call and its single
 // request call. Methods that build no path (pagination wrappers, helpers) are
-// skipped.
-func extractClientRoutes(t *testing.T) (map[string]clientRoute, map[string]bool) {
+// skipped. It also returns the methods that opt out of the route check, and
+// those whose doc comment has a "Deprecated:" paragraph.
+func extractClientRoutes(t *testing.T) (routes map[string]clientRoute, ignored, deprecated map[string]bool) {
 	t.Helper()
 
 	fset := token.NewFileSet()
@@ -367,8 +368,9 @@ func extractClientRoutes(t *testing.T) (map[string]clientRoute, map[string]bool)
 		t.Fatalf("parse package: %v", err)
 	}
 
-	routes := make(map[string]clientRoute)
-	ignored := make(map[string]bool)
+	routes = make(map[string]clientRoute)
+	ignored = make(map[string]bool)
+	deprecated = make(map[string]bool)
 	for _, pkg := range pkgs {
 		for _, file := range pkg.Files {
 			for _, decl := range file.Decls {
@@ -379,6 +381,9 @@ func extractClientRoutes(t *testing.T) (map[string]clientRoute, map[string]bool)
 				service, recvVar, ok := serviceReceiver(fn)
 				if !ok || !fn.Name.IsExported() {
 					continue
+				}
+				if hasDeprecatedParagraph(fn.Doc) {
+					deprecated[service+"."+fn.Name.Name] = true
 				}
 				if hasIgnoreDirective(fn.Doc) {
 					ignored[service+"."+fn.Name.Name] = true
@@ -402,7 +407,7 @@ func extractClientRoutes(t *testing.T) (map[string]clientRoute, map[string]bool)
 	if len(routes) == 0 {
 		t.Fatalf("no client routes found; the BuildPath convention may have changed")
 	}
-	return routes, ignored
+	return routes, ignored, deprecated
 }
 
 // serviceReceiver reports the service name and receiver variable of a method
@@ -544,6 +549,20 @@ func hasIgnoreDirective(doc *ast.CommentGroup) bool {
 	return false
 }
 
+// hasDeprecatedParagraph reports whether a doc comment marks its declaration
+// deprecated, the way go doc and staticcheck recognise it.
+func hasDeprecatedParagraph(doc *ast.CommentGroup) bool {
+	if doc == nil {
+		return false
+	}
+	for _, line := range strings.Split(doc.Text(), "\n") {
+		if strings.HasPrefix(line, "Deprecated: ") {
+			return true
+		}
+	}
+	return false
+}
+
 func shortPos(fset *token.FileSet, pos token.Pos) string {
 	p := fset.Position(pos)
 	return fmt.Sprintf("%s:%d", p.Filename, p.Line)
@@ -563,7 +582,7 @@ func TestSpecCoverage(t *testing.T) {
 	spec := loadSpec(t)
 	stamp := loadVersionStamp(t)
 	coverage := loadCoverage(t)
-	routes, ignoredRoutes := extractClientRoutes(t)
+	routes, ignoredRoutes, deprecatedMethods := extractClientRoutes(t)
 
 	if stamp.InfoVersion != spec.Info.Version {
 		t.Errorf("%s records info_version %q but %s says %q; re-run `make spec-sync`",
@@ -609,7 +628,7 @@ func TestSpecCoverage(t *testing.T) {
 
 	// (c) Implemented entries must name methods that exist and build that route.
 	claimed := make(map[string]string, len(coverage.Operations))
-	implemented := 0
+	implemented, deprecatedUpstream := 0, 0
 	for _, key := range sortedKeys(coverage.Operations) {
 		entry := coverage.Operations[key]
 		if entry.Status != statusImplemented {
@@ -624,7 +643,13 @@ func TestSpecCoverage(t *testing.T) {
 		}
 
 		if op, ok := specOps[key]; ok && op.Deprecated {
-			t.Logf("NOTE      %s is deprecated upstream but still implemented (%s)", key, entry.Method[0])
+			// A method that already says so needs nothing more; one that
+			// does not should name the replacement the spec gives.
+			if deprecatedMethods[entry.Method[0]] {
+				deprecatedUpstream++
+			} else {
+				t.Logf("NOTE      %s is deprecated upstream but %s has no Deprecated: paragraph", key, entry.Method[0])
+			}
 		}
 		for _, ref := range entry.Method {
 			if err := assertServiceMethod(ref); err != nil {
@@ -706,6 +731,9 @@ func TestSpecCoverage(t *testing.T) {
 	t.Logf("spec %s (npm %s): %d operations; %d implemented, %d deferred, %d excluded, %d unmapped, %d stale",
 		spec.Info.Version, stamp.NpmVersion, len(specOps),
 		implemented, deferredCount, excludedCount, len(unmapped), len(stale))
+	if deprecatedUpstream > 0 {
+		t.Logf("%d implemented operations are deprecated upstream; their methods are marked Deprecated", deprecatedUpstream)
+	}
 }
 
 // writeStubs prints ready-to-paste manifest entries, pre-filled with the method

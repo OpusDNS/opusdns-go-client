@@ -12,8 +12,8 @@ import (
 // Everything here lives on DomainsService, under /v1/domains/tld-specific/.
 
 // RequestAuthCode asks the registry to issue a transfer auth code for a domain.
-// Registries behind this endpoint never return the code over the API; they
-// deliver it out of band, normally by email to the registrant. Use one of the
+// Most registries deliver the code out of band, normally by email to the
+// registrant; some return it in the response's AuthCode. Use one of the
 // AuthCodeTLD constants for tld.
 //
 // The TLD is a path segment here, so this one method serves the nine per-TLD

@@ -264,7 +264,7 @@ var contactsVerifyTokenCmd = &cobra.Command{
 
 		token := args[0]
 
-		err := getClient().Contacts.VerifyContact(ctx, &models.ContactVerificationRequest{
+		err := getClient().Contacts.VerifyContact(ctx, &models.ContactVerificationRequest{ //nolint:staticcheck // the route stays; the command takes a token from the mail link
 			Token: token,
 		})
 		if err != nil {
