@@ -63,9 +63,14 @@ func main() {
 		log.Fatalf("Failed to renew domain: %v", err)
 	}
 
-	if renewed.TransferPending() {
+	switch {
+	case renewed.TransferPending():
 		fmt.Println("Domain is held at another registrar; a transfer into OpusDNS was requested.")
-	} else {
+	case renewed.Status == models.DomainRenewStatusPending:
+		fmt.Println("Renewal accepted; it is pending, and its outcome is reported as a domain event.")
+	case renewed.Status == models.DomainRenewStatusAlreadyRenewed:
+		fmt.Println("Domain was already renewed; nothing was added.")
+	default:
 		fmt.Println("Domain renewed successfully!")
 	}
 	data, _ := json.MarshalIndent(renewed, "", "  ")

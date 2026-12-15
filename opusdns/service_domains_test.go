@@ -597,6 +597,26 @@ func TestDomainsService_RenewDomain(t *testing.T) {
 		assert.Nil(t, result.NewExpiryDate)
 	})
 
+	t.Run("transfer pending in the shape earlier API versions sent", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusAccepted)
+			_, _ = w.Write([]byte(`{"name":"example.com","request_id":"req_123","status":"transfer_pending"}`))
+		}))
+		defer server.Close()
+
+		client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
+		require.NoError(t, err)
+
+		result, err := client.Domains.RenewDomain(context.Background(), "example.com", &models.DomainRenewRequest{
+			Period:            models.DomainPeriod{Value: 1, Unit: models.PeriodUnitYear},
+			CurrentExpiryDate: &expiresOn,
+		})
+
+		require.NoError(t, err)
+		assert.True(t, result.TransferPending())
+		assert.Equal(t, "req_123", result.RequestID)
+	})
+
 	t.Run("pending at the connected registrar", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusAccepted)

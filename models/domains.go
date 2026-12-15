@@ -805,9 +805,11 @@ type DomainRenewResult struct {
 
 // TransferPending reports whether the renewal transfers the domain into
 // OpusDNS from its connected registrar and is still pending, instead of
-// renewing the domain directly.
+// renewing the domain directly. It also recognises the "transfer_pending"
+// status earlier API versions sent.
 func (r *DomainRenewResult) TransferPending() bool {
-	return r.Method == DomainRenewMethodTransferIn && r.Status == DomainRenewStatusPending
+	return r.Status == DomainRenewStatusTransferPending ||
+		(r.Method == DomainRenewMethodTransferIn && r.Status == DomainRenewStatusPending)
 }
 
 // AuthCodeDelivery says how the auth code of a domain is delivered.

@@ -24,7 +24,8 @@ const (
 
 // RequestAuthCodeResponse is the outcome of an auth code request. Most
 // registries deliver the code out of band, usually by email to the
-// registrant; some return it in AuthCode.
+// registrant; some return it in AuthCode. For .cz the API also lists the
+// masked addresses CZ.NIC sent the code to, which this type does not carry.
 type RequestAuthCodeResponse struct {
 	// Name is the domain the auth code was requested for.
 	Name string `json:"name"`
