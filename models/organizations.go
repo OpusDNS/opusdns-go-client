@@ -124,6 +124,12 @@ type Organization struct {
 	// Users contains the users belonging to this organization.
 	Users []User `json:"users,omitempty"`
 
+	// CustomFields are the custom fields that apply to the organization's
+	// domains, its own and its ancestors', in the order of the custom fields
+	// list (priority, key, id). Only present on organization detail
+	// responses.
+	CustomFields []CustomField `json:"custom_fields,omitempty"`
+
 	// CreatedOn is when the organization was created.
 	CreatedOn *time.Time `json:"created_on,omitempty"`
 
