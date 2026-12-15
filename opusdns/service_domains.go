@@ -218,6 +218,13 @@ func (s *DomainsService) CreateDomain(ctx context.Context, req *models.DomainCre
 }
 
 // UpdateDomain updates a domain's configuration.
+//
+// For a domain held at another registrar, the API may answer 202: that
+// registrar has taken the transfer-lock or nameserver change but not finished
+// it. The returned Domain then carries only Name, and the request ID of that
+// answer is not returned. The outcome is reported as a domain event whose
+// EventDetails carry RequestID and Part; until then a further update of the
+// domain fails with ErrConflict (ERROR_DOMAIN_UPDATE_PENDING).
 func (s *DomainsService) UpdateDomain(ctx context.Context, domainRef string, req *models.DomainUpdateRequest) (*models.Domain, error) {
 	path := s.client.http.BuildPath("domains", url.PathEscape(domainRef))
 

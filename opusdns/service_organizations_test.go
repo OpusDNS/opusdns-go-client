@@ -233,10 +233,15 @@ func TestOrganizationsService_ListRoles(t *testing.T) {
 		assert.Equal(t, "/v1/organizations/roles", r.URL.Path)
 
 		// The endpoint returns a bare JSON array, not a wrapped object.
-		_ = json.NewEncoder(w).Encode([]models.RoleDefinition{
-			{Label: "admin", Name: "Admin", BuiltIn: true, Permissions: []string{"domains:manage"}},
-			{Label: "support_staff", Name: "Support Staff", BuiltIn: false, Permissions: []string{"domains:read"}},
-		})
+		_, _ = w.Write([]byte(`[
+			{"label": "admin", "name": "Admin", "description": null, "built_in": true,
+			 "permissions": ["domains:manage"], "own_organization": true,
+			 "sub_organizations": {"mode": "all", "organization_ids": []}},
+			{"label": "support_staff", "name": "Support Staff", "description": null, "built_in": false,
+			 "permissions": ["domains:read"], "own_organization": false,
+			 "sub_organizations": {"mode": "selected", "organization_ids": ["organization_01h45ytscbebyvny4gc8cr8ma2"]},
+			 "created_on": "2026-12-01T00:00:00Z", "updated_on": "2026-12-01T00:00:00Z"}
+		]`))
 	}))
 	defer server.Close()
 
@@ -250,6 +255,11 @@ func TestOrganizationsService_ListRoles(t *testing.T) {
 	assert.True(t, roles[0].BuiltIn)
 	assert.Equal(t, "support_staff", roles[1].Label)
 	assert.False(t, roles[1].BuiltIn)
+	assert.True(t, roles[0].OwnOrganization)
+	assert.False(t, roles[1].OwnOrganization)
+	require.NotNil(t, roles[1].SubOrganizations)
+	assert.Equal(t, models.SubOrganizationAccessSelected, roles[1].SubOrganizations.Mode)
+	assert.Equal(t, []models.OrganizationID{"organization_01h45ytscbebyvny4gc8cr8ma2"}, roles[1].SubOrganizations.OrganizationIDs)
 }
 
 func TestOrganizationsService_GetRole(t *testing.T) {

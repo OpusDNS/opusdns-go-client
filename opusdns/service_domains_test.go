@@ -366,7 +366,12 @@ func TestDomainsService_CreateDomain(t *testing.T) {
 			"period": {"value": 1, "unit": "y"},
 			"claims_notice_acceptance_hash": "a1b2c3",
 			"expected_price": "1250.00",
-			"attributes": {"nic_it_compliance_confirmation": "true", "auto_renew_period": "monthly"}
+			"attributes": {"nic_it_compliance_confirmation": "true", "auto_renew_period": "monthly"},
+			"custom_fields": [
+				{"custom_field_id": "custom_field_01h45ytscbebyvny4gc8cr8ma2", "value": "ACME-42"},
+				{"key": "cost_center", "value": 1200},
+				{"key": "notes", "value": null}
+			]
 		}`, string(body))
 
 		w.WriteHeader(http.StatusCreated)
@@ -390,6 +395,11 @@ func TestDomainsService_CreateDomain(t *testing.T) {
 			models.DomainAttributeNicITComplianceConfirmation: "true",
 			models.DomainAttributeAutoRenewPeriod:             models.AutoRenewPeriodMonthly,
 		},
+		CustomFields: []models.CustomFieldValue{
+			{CustomFieldID: "custom_field_01h45ytscbebyvny4gc8cr8ma2", Value: "ACME-42"},
+			{Key: "cost_center", Value: 1200},
+			{Key: "notes"},
+		},
 	})
 
 	require.NoError(t, err)
@@ -407,7 +417,11 @@ func TestDomainsService_UpdateDomain(t *testing.T) {
 		assert.JSONEq(t, `{
 			"statuses": ["clientUpdateProhibited"],
 			"auth_code": "n3w-c0de",
-			"attributes": {"punktum_dk_terms_acceptance": "true", "auto_renew_period": "yearly"}
+			"attributes": {"punktum_dk_terms_acceptance": "true", "auto_renew_period": "yearly"},
+			"custom_fields": {
+				"add": [{"key": "cost_center", "value": 1300}],
+				"remove": [{"custom_field_id": "custom_field_01h45ytscbebyvny4gc8cr8ma2"}, {"key": "notes"}]
+			}
 		}`, string(body))
 
 		_, _ = w.Write([]byte(`{"domain_id":"domain_01h45ytscbebyvny4gc8cr8ma2","name":"example.dk","sld":"example","tld":"dk","roid":"D1-DK"}`))
@@ -424,10 +438,35 @@ func TestDomainsService_UpdateDomain(t *testing.T) {
 			models.DomainAttributePunktumDKTermsAcceptance: "true",
 			models.DomainAttributeAutoRenewPeriod:          models.AutoRenewPeriodYearly,
 		},
+		CustomFields: &models.CustomFieldChanges{
+			Add:    []models.CustomFieldValue{{Key: "cost_center", Value: 1300}},
+			Remove: []models.CustomFieldRef{{CustomFieldID: "custom_field_01h45ytscbebyvny4gc8cr8ma2"}, {Key: "notes"}},
+		},
 	})
 
 	require.NoError(t, err)
 	assert.Equal(t, "example.dk", domain.Name)
+}
+
+func TestDomainsService_UpdateDomain_Pending(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "PATCH", r.Method)
+
+		// The spec's DomainUpdatePendingResponse, answered with 202.
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = w.Write([]byte(`{"name":"example.com","request_id":"req_123","status":"update_pending"}`))
+	}))
+	defer server.Close()
+
+	client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
+	require.NoError(t, err)
+
+	domain, err := client.Domains.UpdateDomain(context.Background(), "example.com", &models.DomainUpdateRequest{
+		Statuses: []models.DomainClientStatus{models.DomainClientStatusUpdateProhibited},
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, "example.com", domain.Name)
 }
 
 func TestDomainsService_DeleteDomain(t *testing.T) {
@@ -462,7 +501,8 @@ func TestDomainsService_TransferDomain(t *testing.T) {
 				"period": {"value": 1, "unit": "y"},
 				"create_zone": true,
 				"expected_price": "12.50",
-				"attributes": {"nic_it_compliance_confirmation": "true"}
+				"attributes": {"nic_it_compliance_confirmation": "true"},
+				"custom_fields": [{"key": "cost_center", "value": "1200"}]
 			}`, string(body))
 
 			w.WriteHeader(http.StatusCreated)
@@ -483,6 +523,7 @@ func TestDomainsService_TransferDomain(t *testing.T) {
 			Attributes: map[models.DomainAttributeKey]string{
 				models.DomainAttributeNicITComplianceConfirmation: "true",
 			},
+			CustomFields: []models.CustomFieldValue{{Key: "cost_center", Value: "1200"}},
 		})
 
 		require.NoError(t, err)
@@ -532,7 +573,7 @@ func TestDomainsService_RenewDomain(t *testing.T) {
 				"expected_price": "99.00"
 			}`, string(body))
 
-			_, _ = w.Write([]byte(`{"name":"example.com","new_expiry_date":"2029-05-01T10:15:30Z","period_extended":{"value":2,"unit":"y"}}`))
+			_, _ = w.Write([]byte(`{"name":"example.com","status":"renewed","method":"opusdns","new_expiry_date":"2029-05-01T10:15:30Z","period_extended":{"value":2,"unit":"y"},"request_id":null}`))
 		}))
 		defer server.Close()
 
@@ -547,6 +588,8 @@ func TestDomainsService_RenewDomain(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.Equal(t, "example.com", result.Name)
+		assert.Equal(t, models.DomainRenewStatusRenewed, result.Status)
+		assert.Equal(t, models.DomainRenewMethodOpusDNS, result.Method)
 		assert.False(t, result.TransferPending())
 		require.NotNil(t, result.NewExpiryDate)
 		assert.Equal(t, time.Date(2029, 5, 1, 10, 15, 30, 0, time.UTC), result.NewExpiryDate.UTC())
@@ -555,6 +598,27 @@ func TestDomainsService_RenewDomain(t *testing.T) {
 	})
 
 	t.Run("transfer pending", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusAccepted)
+			_, _ = w.Write([]byte(`{"name":"example.com","status":"pending","method":"transfer_in","new_expiry_date":null,"period_extended":{"value":1,"unit":"y"},"request_id":"req_123"}`))
+		}))
+		defer server.Close()
+
+		client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
+		require.NoError(t, err)
+
+		result, err := client.Domains.RenewDomain(context.Background(), "example.com", &models.DomainRenewRequest{
+			Period:            models.DomainPeriod{Value: 1, Unit: models.PeriodUnitYear},
+			CurrentExpiryDate: &expiresOn,
+		})
+
+		require.NoError(t, err)
+		assert.True(t, result.TransferPending())
+		assert.Equal(t, "req_123", result.RequestID)
+		assert.Nil(t, result.NewExpiryDate)
+	})
+
+	t.Run("transfer pending in the shape earlier API versions sent", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusAccepted)
 			_, _ = w.Write([]byte(`{"name":"example.com","request_id":"req_123","status":"transfer_pending"}`))
@@ -572,7 +636,46 @@ func TestDomainsService_RenewDomain(t *testing.T) {
 		require.NoError(t, err)
 		assert.True(t, result.TransferPending())
 		assert.Equal(t, "req_123", result.RequestID)
-		assert.Nil(t, result.NewExpiryDate)
+	})
+
+	t.Run("transfer completed", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = w.Write([]byte(`{"name":"example.com","status":"renewed","method":"transfer_in","new_expiry_date":"2028-05-01T10:15:30Z","period_extended":{"value":1,"unit":"y"},"request_id":null}`))
+		}))
+		defer server.Close()
+
+		client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
+		require.NoError(t, err)
+
+		result, err := client.Domains.RenewDomain(context.Background(), "example.com", &models.DomainRenewRequest{
+			Period:            models.DomainPeriod{Value: 1, Unit: models.PeriodUnitYear},
+			CurrentExpiryDate: &expiresOn,
+		})
+
+		require.NoError(t, err)
+		assert.Equal(t, models.DomainRenewStatusRenewed, result.Status)
+		assert.False(t, result.TransferPending())
+	})
+
+	t.Run("pending at the connected registrar", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusAccepted)
+			_, _ = w.Write([]byte(`{"name":"example.com","status":"pending","method":"connected_registrar","new_expiry_date":null,"period_extended":{"value":1,"unit":"y"},"request_id":null}`))
+		}))
+		defer server.Close()
+
+		client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
+		require.NoError(t, err)
+
+		result, err := client.Domains.RenewDomain(context.Background(), "example.com", &models.DomainRenewRequest{
+			Period:            models.DomainPeriod{Value: 1, Unit: models.PeriodUnitYear},
+			CurrentExpiryDate: &expiresOn,
+		})
+
+		require.NoError(t, err)
+		assert.Equal(t, models.DomainRenewStatusPending, result.Status)
+		assert.Equal(t, models.DomainRenewMethodConnectedRegistrar, result.Method)
+		assert.False(t, result.TransferPending())
 	})
 
 	t.Run("incomplete requests are rejected before sending", func(t *testing.T) {

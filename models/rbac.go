@@ -47,6 +47,11 @@ const (
 	PermissionResourceAuditLogs           PermissionResource = "audit_logs"
 	PermissionResourceVanityNS            PermissionResource = "vanity_ns"
 	PermissionResourceAIConcierge         PermissionResource = "ai_concierge"
+	PermissionResourceAIConciergeWaitlist PermissionResource = "ai_concierge_waitlist"
+	PermissionResourceCustomFields        PermissionResource = "custom_fields"
+	PermissionResourceDomainAuthCodes     PermissionResource = "domain_auth_codes"
+	PermissionResourceSSOSCIM             PermissionResource = "sso_scim"
+	PermissionResourceWhitelabelBranding  PermissionResource = "whitelabel_branding"
 )
 
 // PermissionScope is the scope (level of access) a permission grants.
@@ -89,6 +94,49 @@ type RoleDefinition struct {
 
 	// UpdatedOn is when the role was last updated (custom roles only).
 	UpdatedOn *time.Time `json:"updated_on,omitempty"`
+
+	// OwnOrganization says whether the role's holders reach the organization
+	// itself. True for built-in roles.
+	OwnOrganization bool `json:"own_organization"`
+
+	// SubOrganizations says which direct sub-organizations of the
+	// organization the role's holders reach. All of them for built-in roles.
+	SubOrganizations *SubOrganizationAccess `json:"sub_organizations,omitempty"`
+}
+
+// SubOrganizationAccessMode says which sub-organizations a role reaches.
+type SubOrganizationAccessMode string
+
+const (
+	// SubOrganizationAccessAll reaches every sub-organization.
+	SubOrganizationAccessAll SubOrganizationAccessMode = "all"
+
+	// SubOrganizationAccessSelected reaches only the selected
+	// sub-organizations and what is below them.
+	SubOrganizationAccessSelected SubOrganizationAccessMode = "selected"
+)
+
+// SubOrganizationAccess says which direct sub-organizations a role's holders
+// reach, with everything below them.
+type SubOrganizationAccess struct {
+	// Mode is SubOrganizationAccessAll or SubOrganizationAccessSelected.
+	Mode SubOrganizationAccessMode `json:"mode"`
+
+	// OrganizationIDs are the direct sub-organizations the role's holders may
+	// enter, when Mode is SubOrganizationAccessSelected.
+	OrganizationIDs []OrganizationID `json:"organization_ids,omitempty"`
+}
+
+// OrganizationAccess says where the holder of a role reaches: the
+// organization itself, and which of its sub-organizations.
+type OrganizationAccess struct {
+	// OwnOrganization says whether the organization itself is reachable;
+	// false means only sub-organizations are.
+	OwnOrganization bool `json:"own_organization"`
+
+	// SubOrganizations says which direct sub-organizations are reachable,
+	// with everything below them.
+	SubOrganizations *SubOrganizationAccess `json:"sub_organizations,omitempty"`
 }
 
 // CustomRoleCreateRequest is the request body for creating a custom role.
@@ -129,6 +177,10 @@ type RoleAssignment struct {
 	// Role is the assigned role: a built-in role name (which may be the report-only
 	// "owner"), the label of a custom role, or nil when no role is assigned.
 	Role *string `json:"role"`
+
+	// ManagedBySSO says the role comes from the organization's identity
+	// provider and cannot be changed through the API.
+	ManagedBySSO bool `json:"managed_by_sso"`
 }
 
 // RoleAssignmentRequest is the request body for setting a user's role.

@@ -155,14 +155,21 @@ var domainsRenewCmd = &cobra.Command{
 			return fmt.Errorf("failed to renew domain: %w", err)
 		}
 
-		if result.TransferPending() {
+		switch {
+		case result.TransferPending():
 			fmt.Printf("✓ Domain '%s' is held at another registrar; a transfer into OpusDNS was requested.\n", result.Name)
 			fmt.Printf("Request ID: %s\n", result.RequestID)
 			fmt.Println("Follow the transfer through the domain's events.")
 			return nil
+		case result.Status == models.DomainRenewStatusPending:
+			fmt.Printf("✓ Renewal of domain '%s' was accepted and is pending.\n", result.Name)
+			fmt.Println("Follow it through the domain's events.")
+			return nil
+		case result.Status == models.DomainRenewStatusAlreadyRenewed:
+			fmt.Printf("✓ Domain '%s' was already renewed; nothing was added.\n\n", result.Name)
+		default:
+			fmt.Printf("✓ Domain '%s' renewed successfully!\n\n", result.Name)
 		}
-
-		fmt.Printf("✓ Domain '%s' renewed successfully!\n\n", result.Name)
 
 		if result.NewExpiryDate != nil {
 			fmt.Printf("New expiration date: %s\n", result.NewExpiryDate.Format("2006-01-02"))

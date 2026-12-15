@@ -302,4 +302,8 @@ const (
 
 	// LaunchPhaseEAP is the Early Access Program launch phase.
 	LaunchPhaseEAP LaunchPhaseType = "eap"
+
+	// LaunchPhaseLimitedRegistration is a limited registration phase, such as
+	// Priority Access.
+	LaunchPhaseLimitedRegistration LaunchPhaseType = "limited_registration"
 )

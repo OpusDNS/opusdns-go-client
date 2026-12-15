@@ -256,6 +256,9 @@ type TLDTransferPolicies struct {
 
 	// TransferTime is how long a transfer takes.
 	TransferTime *string `json:"transfer_time,omitempty"`
+
+	// Supported says whether the registry supports domain transfers.
+	Supported bool `json:"supported"`
 }
 
 // TLDTransferLockPolicy describes transfer lock support of a TLD.
@@ -347,6 +350,31 @@ type TLDRegistrantChangePolicy struct {
 
 	// TransferLockAfterChange is how long transfers are locked afterwards.
 	TransferLockAfterChange string `json:"transfer_lock_after_change"`
+
+	// RequestFields are the TLD-specific fields sent in fields with the
+	// registrant change request.
+	RequestFields []TLDRegistrantChangeField `json:"request_fields,omitempty"`
+
+	// ConfirmationFields are the TLD-specific fields sent in fields to
+	// confirm the registrant change.
+	ConfirmationFields []TLDRegistrantChangeField `json:"confirmation_fields,omitempty"`
+}
+
+// TLDRegistrantChangeField is a TLD-specific field of a registrant change
+// (RegistrantChangeField).
+type TLDRegistrantChangeField struct {
+	// Key is the key the field is sent under, such as "auth_code".
+	Key string `json:"key"`
+
+	// Type is the type of the field (enum, string, boolean, datetime,
+	// integer, country_code or uri_template).
+	Type string `json:"type"`
+
+	// Required says whether the field must be sent.
+	Required bool `json:"required"`
+
+	// Values are the allowed values for an enum field.
+	Values []string `json:"values,omitempty"`
 }
 
 // TLDLaunchPhases describes the launch phases of a TLD.
@@ -365,6 +393,10 @@ type TLDLaunchPhases struct {
 type TLDGeneralAvailability struct {
 	// StartDate is when general availability started.
 	StartDate *time.Time `json:"start_date,omitempty"`
+
+	// SupportedRoles are the contact roles general availability takes. When
+	// nil, TLDContacts.SupportedRoles applies.
+	SupportedRoles []TLDContactRole `json:"supported_roles,omitempty"`
 }
 
 // TLDLaunchPhase is one launch phase of a TLD.
@@ -386,7 +418,28 @@ type TLDLaunchPhase struct {
 
 	// EndDate is when the phase ends.
 	EndDate *time.Time `json:"end_date,omitempty"`
+
+	// SubmitMode is how pre-registrations are submitted in the phase.
+	SubmitMode *LaunchPhaseSubmitMode `json:"submit_mode,omitempty"`
+
+	// SupportedRoles are the contact roles the phase takes. When nil,
+	// TLDContacts.SupportedRoles applies.
+	SupportedRoles []TLDContactRole `json:"supported_roles,omitempty"`
 }
+
+// LaunchPhaseSubmitMode is how pre-registrations of a launch phase are
+// submitted.
+type LaunchPhaseSubmitMode string
+
+const (
+	// LaunchPhaseSubmitAtOpen submits them when the phase starts, first come,
+	// first served.
+	LaunchPhaseSubmitAtOpen LaunchPhaseSubmitMode = "at_open"
+
+	// LaunchPhaseSubmitOnDemand submits each one as soon as it is complete
+	// and the phase is open.
+	LaunchPhaseSubmitOnDemand LaunchPhaseSubmitMode = "on_demand"
+)
 
 // TLDTrademarkClaims describes the trademark claims period of a TLD.
 type TLDTrademarkClaims struct {

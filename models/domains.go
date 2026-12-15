@@ -122,11 +122,12 @@ const (
 type DomainSortField string
 
 const (
-	DomainSortByName         DomainSortField = "name"
-	DomainSortByCreatedOn    DomainSortField = "created_on"
-	DomainSortByUpdatedOn    DomainSortField = "updated_on"
-	DomainSortByExpiresOn    DomainSortField = "expires_on"
-	DomainSortByRegisteredOn DomainSortField = "registered_on"
+	DomainSortByName          DomainSortField = "name"
+	DomainSortByCreatedOn     DomainSortField = "created_on"
+	DomainSortByUpdatedOn     DomainSortField = "updated_on"
+	DomainSortByExpiresOn     DomainSortField = "expires_on"
+	DomainSortByRegisteredOn  DomainSortField = "registered_on"
+	DomainSortByTransferredOn DomainSortField = "transferred_on"
 )
 
 // DomainClientStatus represents an EPP client status that can be set on a domain.
@@ -382,13 +383,21 @@ const (
 	RegistrantChangeStatusPendingConfirmation RegistrantChangeStatus = "pending_confirmation"
 	RegistrantChangeStatusConfirmed           RegistrantChangeStatus = "confirmed"
 	RegistrantChangeStatusExecuting           RegistrantChangeStatus = "executing"
-	RegistrantChangeStatusRegistryPending     RegistrantChangeStatus = "registry_pending"
-	RegistrantChangeStatusCompleted           RegistrantChangeStatus = "completed"
-	RegistrantChangeStatusNotMaterial         RegistrantChangeStatus = "not_material"
-	RegistrantChangeStatusExpired             RegistrantChangeStatus = "expired"
-	RegistrantChangeStatusCanceled            RegistrantChangeStatus = "canceled"
-	RegistrantChangeStatusRejected            RegistrantChangeStatus = "rejected"
-	RegistrantChangeStatusFailed              RegistrantChangeStatus = "failed"
+	RegistrantChangeStatusPendingRegistry     RegistrantChangeStatus = "pending_registry"
+	RegistrantChangeStatusPendingManual       RegistrantChangeStatus = "pending_manual"
+
+	// RegistrantChangeStatusRegistryPending is a value the API does not send.
+	//
+	// Deprecated: The API sends "pending_registry" for a change waiting on the
+	// registry. Use RegistrantChangeStatusPendingRegistry.
+	RegistrantChangeStatusRegistryPending RegistrantChangeStatus = "registry_pending"
+
+	RegistrantChangeStatusCompleted   RegistrantChangeStatus = "completed"
+	RegistrantChangeStatusNotMaterial RegistrantChangeStatus = "not_material"
+	RegistrantChangeStatusExpired     RegistrantChangeStatus = "expired"
+	RegistrantChangeStatusCanceled    RegistrantChangeStatus = "canceled"
+	RegistrantChangeStatusRejected    RegistrantChangeStatus = "rejected"
+	RegistrantChangeStatusFailed      RegistrantChangeStatus = "failed"
 )
 
 // RegistrantChangeConfirmationMethod says how a registrant change was confirmed.
@@ -459,6 +468,12 @@ type DomainContact struct {
 
 	// ContactType is the contact type (registrant, admin, tech, billing).
 	ContactType DomainContactType `json:"contact_type"`
+
+	// Attributes are the registry-specific attributes in use for this
+	// contact in this role: the ones sent with the contact, else those of its
+	// linked contact attribute set, else the registry's default. Nil when the
+	// contact has none.
+	Attributes map[RegistryHandleAttributeType]string `json:"attributes,omitempty"`
 }
 
 // DomainHost represents a subordinate host (glue record) for a domain.
@@ -608,6 +623,11 @@ type DomainCreateRequest struct {
 	// one at registration, for example DomainAttributeNicITComplianceConfirmation
 	// for .it.
 	Attributes map[DomainAttributeKey]string `json:"attributes,omitempty"`
+
+	// CustomFields are custom field values, each validated for its field's
+	// type. A field left out takes its default. The API refuses the request,
+	// naming the keys, when a required field would end up without a value.
+	CustomFields []CustomFieldValue `json:"custom_fields,omitempty"`
 }
 
 // ContactHandle represents a contact reference with optional attributes.
@@ -658,6 +678,10 @@ type DomainUpdateRequest struct {
 	// attribute. Attributes the registrant accepted at registration cannot be
 	// changed.
 	Attributes map[DomainAttributeKey]string `json:"attributes,omitempty"`
+
+	// CustomFields sets and removes custom field values. Nothing is sent to
+	// the registry for them.
+	CustomFields *CustomFieldChanges `json:"custom_fields,omitempty"`
 }
 
 // DomainTransferRequest represents a request to transfer a domain.
@@ -692,6 +716,11 @@ type DomainTransferRequest struct {
 	// Attributes are additional attributes of the domain, for example
 	// DomainAttributeNicITComplianceConfirmation for a .it transfer.
 	Attributes map[DomainAttributeKey]string `json:"attributes,omitempty"`
+
+	// CustomFields are custom field values, each validated for its field's
+	// type. A field left out takes its default. The API refuses the request,
+	// naming the keys, when a required field would end up without a value.
+	CustomFields []CustomFieldValue `json:"custom_fields,omitempty"`
 }
 
 // DomainRenewRequest represents a request to renew a domain.
@@ -711,16 +740,47 @@ type DomainRenewRequest struct {
 
 // DomainRenewStatusTransferPending is the Status of a DomainRenewResult whose
 // renewal became a transfer into OpusDNS.
+//
+// Deprecated: The API no longer sends it. A renewal that transfers the domain
+// in answers with Status DomainRenewStatusPending and Method
+// DomainRenewMethodTransferIn; TransferPending reports that.
 const DomainRenewStatusTransferPending = "transfer_pending"
 
-// DomainRenewResult is the outcome of a renewal. The API answers in one of two
-// shapes, and only the fields of that shape are set:
-//
-//   - The domain was renewed: NewExpiryDate and PeriodExtended are set.
-//   - The domain is held at another registrar, so the renewal transfers it
-//     into OpusDNS: Status is DomainRenewStatusTransferPending and RequestID
-//     identifies the request. The transfer's progress is reported as domain
-//     events. Use TransferPending to tell the two apart.
+// The values of DomainRenewResult.Status.
+const (
+	// DomainRenewStatusRenewed means this request renewed the domain.
+	DomainRenewStatusRenewed = "renewed"
+
+	// DomainRenewStatusAlreadyRenewed means the domain had already been
+	// renewed, and this request added nothing.
+	DomainRenewStatusAlreadyRenewed = "already_renewed"
+
+	// DomainRenewStatusPending means the renewal is still pending.
+	DomainRenewStatusPending = "pending"
+)
+
+// DomainRenewMethod is how a domain is renewed and who pays for it.
+type DomainRenewMethod string
+
+const (
+	// DomainRenewMethodOpusDNS means OpusDNS renews the domain in your
+	// account at the renewal price.
+	DomainRenewMethodOpusDNS DomainRenewMethod = "opusdns"
+
+	// DomainRenewMethodTransferIn means the domain is transferred from its
+	// connected registrar into your OpusDNS account at the transfer price.
+	DomainRenewMethodTransferIn DomainRenewMethod = "transfer_in"
+
+	// DomainRenewMethodConnectedRegistrar means the registrar account the
+	// domain is connected through renews it and charges that account.
+	DomainRenewMethodConnectedRegistrar DomainRenewMethod = "connected_registrar"
+)
+
+// DomainRenewResult is the outcome of a renewal. Status says whether the
+// domain was renewed, and Method how. NewExpiryDate is nil while the renewal
+// is pending. When the renewal transfers the domain into OpusDNS,
+// TransferPending is true and RequestID identifies the transfer job, whose
+// progress is reported as domain events.
 type DomainRenewResult struct {
 	// Name is the domain name.
 	Name string `json:"name"`
@@ -731,18 +791,25 @@ type DomainRenewResult struct {
 	// PeriodExtended is the period the registration was extended by.
 	PeriodExtended *DomainPeriod `json:"period_extended,omitempty"`
 
-	// Status is DomainRenewStatusTransferPending when the renewal started a
-	// transfer into OpusDNS, empty otherwise.
+	// Status is the result of the renewal: DomainRenewStatusRenewed,
+	// DomainRenewStatusAlreadyRenewed or DomainRenewStatusPending.
 	Status string `json:"status,omitempty"`
 
-	// RequestID identifies the transfer request when Status is set.
+	// Method is how the domain is renewed and who pays for it.
+	Method DomainRenewMethod `json:"method,omitempty"`
+
+	// RequestID is the ID of the transfer job, when the domain is transferred
+	// in and the renewal is pending.
 	RequestID string `json:"request_id,omitempty"`
 }
 
-// TransferPending reports whether the renewal started a transfer into OpusDNS
-// instead of renewing the domain directly.
+// TransferPending reports whether the renewal transfers the domain into
+// OpusDNS from its connected registrar and is still pending, instead of
+// renewing the domain directly. It also recognises the "transfer_pending"
+// status earlier API versions sent.
 func (r *DomainRenewResult) TransferPending() bool {
-	return r.Status == DomainRenewStatusTransferPending
+	return r.Status == DomainRenewStatusTransferPending ||
+		(r.Method == DomainRenewMethodTransferIn && r.Status == DomainRenewStatusPending)
 }
 
 // AuthCodeDelivery says how the auth code of a domain is delivered.
@@ -1042,6 +1109,7 @@ const (
 	DomainVerificationCloseDomainDeleted    DomainVerificationCloseReason = "DOMAIN_DELETED"
 	DomainVerificationCloseTransferredOut   DomainVerificationCloseReason = "TRANSFERRED_OUT"
 	DomainVerificationCloseTransferAborted  DomainVerificationCloseReason = "TRANSFER_ABORTED"
+	DomainVerificationClosePolicyWithdrawn  DomainVerificationCloseReason = "POLICY_WITHDRAWN"
 )
 
 // DomainVerification is one verification case of a domain, active or closed.

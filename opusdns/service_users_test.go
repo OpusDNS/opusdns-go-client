@@ -84,7 +84,7 @@ func TestUsersService_GetUserRole(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "GET", r.Method)
 		assert.Equal(t, "/v1/users/usr_123/role", r.URL.Path)
-		_ = json.NewEncoder(w).Encode(models.RoleAssignment{Role: models.StringPtr("admin")})
+		_, _ = w.Write([]byte(`{"role": "admin", "managed_by_sso": true}`))
 	}))
 	defer server.Close()
 
@@ -95,6 +95,7 @@ func TestUsersService_GetUserRole(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, assignment.Role)
 	assert.Equal(t, "admin", *assignment.Role)
+	assert.True(t, assignment.ManagedBySSO)
 }
 
 func TestUsersService_SetUserRole(t *testing.T) {
@@ -302,11 +303,13 @@ func TestUsersService_ListUsersPage(t *testing.T) {
 			"results": [
 				{"user_id": "usr_123", "organization_id": "organization_123", "username": "sam",
 				 "first_name": "Sam", "last_name": "Example", "email": "user@example.com",
-				 "phone": null, "locale": "en_US", "role": "support_staff",
+				 "phone": null, "locale": "en_US", "role": "support_staff", "role_managed_by_sso": true,
+				 "provisioned_by": "scim", "identity_provider": null, "sso_managed_fields": [],
 				 "created_on": "2026-01-23T08:26:55Z", "updated_on": "2026-01-23T08:26:55Z"},
 				{"user_id": "usr_456", "organization_id": "organization_123", "username": "kim",
 				 "first_name": "Kim", "last_name": "Example", "email": "kim@example.com",
-				 "phone": null, "locale": "en_US", "role": null,
+				 "phone": null, "locale": "en_US", "role": null, "role_managed_by_sso": false,
+				 "provisioned_by": "local", "identity_provider": null, "sso_managed_fields": [],
 				 "created_on": "2026-01-23T08:26:55Z", "updated_on": "2026-01-23T08:26:55Z"}
 			],
 			"pagination": {"total_pages": 2, "current_page": 2, "has_next_page": false,
@@ -330,6 +333,9 @@ func TestUsersService_ListUsersPage(t *testing.T) {
 	assert.Equal(t, "user@example.com", resp.Results[0].Email)
 	require.NotNil(t, resp.Results[0].Role)
 	assert.Equal(t, "support_staff", *resp.Results[0].Role)
+	assert.True(t, resp.Results[0].RoleManagedBySSO)
+	assert.Equal(t, models.UserProvisionedBySCIM, resp.Results[0].ProvisionedBy)
+	assert.False(t, resp.Results[1].RoleManagedBySSO)
 	assert.Nil(t, resp.Results[1].Role)
 }
 

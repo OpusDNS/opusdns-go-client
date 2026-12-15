@@ -67,6 +67,11 @@ calls `BuildPath` once and issues one request, which is enough to reconstruct
 | `UNCLAIMED` | The client implements a route no manifest entry points at, or a `//speccheck:ignore` method no implemented entry names. |
 | `MISSING` | A manifest entry names a method that builds no route. |
 
+An implemented operation the spec marks deprecated logs a `NOTE` until the
+method it is mapped to has a `Deprecated:` paragraph, which should name the
+replacement the spec gives. The note is not an error; the summary line counts
+the deprecated operations whose methods already say so.
+
 A method whose path cannot be read off a single `BuildPath` call opts out with a
 `//speccheck:ignore` directive in its doc comment, written with no space after
 the slashes so it stays out of the rendered documentation. It still has to
