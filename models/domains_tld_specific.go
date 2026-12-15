@@ -22,8 +22,9 @@ const (
 	AuthCodeTLDWales AuthCodeTLD = "wales"
 )
 
-// RequestAuthCodeResponse is the outcome of an auth code request. The registry
-// delivers the code out of band, usually by email to the registrant.
+// RequestAuthCodeResponse is the outcome of an auth code request. Most
+// registries deliver the code out of band, usually by email to the
+// registrant; some return it in AuthCode.
 type RequestAuthCodeResponse struct {
 	// Name is the domain the auth code was requested for.
 	Name string `json:"name"`
@@ -33,6 +34,14 @@ type RequestAuthCodeResponse struct {
 
 	// Detail explains the outcome when Success is false.
 	Detail *string `json:"detail,omitempty"`
+
+	// AuthCode is the auth code, for the registries that return it (.cymru,
+	// .dk, .eu, .lt, .nu, .se, .wales); nil otherwise.
+	AuthCode *string `json:"auth_code,omitempty"`
+
+	// AuthCodeExpiresOn is when AuthCode expires, for the registries that say
+	// so (.dk, .eu, .lt); nil otherwise.
+	AuthCodeExpiresOn *time.Time `json:"auth_code_expires_on,omitempty"`
 }
 
 // DomainWithdrawRequest withdraws an .at domain.
@@ -83,6 +92,20 @@ type NorIDDeclarationRequest struct {
 	AcceptDate *time.Time `json:"accept_date,omitempty"`
 }
 
+// NorIDDeclarationPurpose is what signing a .no applicant declaration
+// completes.
+type NorIDDeclarationPurpose string
+
+const (
+	// NorIDDeclarationPurposeRegistration completes the registration of the
+	// domain.
+	NorIDDeclarationPurposeRegistration NorIDDeclarationPurpose = "registration"
+
+	// NorIDDeclarationPurposeRegistrantChange completes a change of the
+	// domain's registrant.
+	NorIDDeclarationPurposeRegistrantChange NorIDDeclarationPurpose = "registrant_change"
+)
+
 // NorIDDeclarationStatus is the state of a .no applicant declaration.
 type NorIDDeclarationStatus string
 
@@ -126,4 +149,21 @@ type NorIDDeclarationResponse struct {
 
 	// ExpiresOn is when the unconfirmed create request expires.
 	ExpiresOn *time.Time `json:"expires_on,omitempty"`
+
+	// OrganizationID is the organization that owns the domain.
+	OrganizationID OrganizationID `json:"organization_id"`
+
+	// SubscriberName is the domain name subscriber (registrant).
+	SubscriberName string `json:"subscriber_name"`
+
+	// IdentityType is the subscriber identity type.
+	IdentityType *string `json:"identity_type,omitempty"`
+
+	// IdentityValue is the subscriber identity: an organization number or a
+	// Person-ID.
+	IdentityValue *string `json:"identity_value,omitempty"`
+
+	// Purpose is what the signature completes: the registration of the
+	// domain or a change of its registrant.
+	Purpose NorIDDeclarationPurpose `json:"purpose,omitempty"`
 }

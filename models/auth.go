@@ -53,6 +53,9 @@ type OrganizationCredential struct {
 
 	// LastUsedOn is when the API key was last used.
 	LastUsedOn *time.Time `json:"last_used_on,omitempty"`
+
+	// DeletedOn is when the API key was deleted; nil if it was not.
+	DeletedOn *time.Time `json:"deleted_on,omitempty"`
 }
 
 // GrantTypeClientCredentials is the only grant type the token endpoint accepts.

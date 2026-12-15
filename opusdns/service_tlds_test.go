@@ -447,9 +447,15 @@ func TestAvailabilityService_CheckAvailability(t *testing.T) {
 
 		_, _ = w.Write([]byte(`{
 			"results": [
-				{"domain": "example.com", "status": "unavailable", "error": null},
-				{"domain": "example.invalid", "status": "error",
-				 "error": {"type": "unsupported_tld", "message": "TLD not supported"}}
+				{"domain": "example.com", "domain_ace": "example.com", "domain_unicode": "example.com",
+				 "status": "unavailable", "is_premium": false, "error": null},
+				{"domain": "ex ample.com", "domain_ace": "ex ample.com", "domain_unicode": "ex ample.com",
+				 "status": "error", "is_premium": null,
+				 "error": {"type": "validation_error", "title": "Invalid domain name", "status": 422,
+				           "code": "ERROR_DOMAIN_NAME_INVALID", "detail": "The name contains a space",
+				           "message": "The name contains a space", "tld": "com",
+				           "errors": [{"code": "ERROR_DOMAIN_CHARACTER_NOT_ALLOWED", "detail": "A space is not allowed",
+				                       "label": "ex ample", "character": " ", "codepoint": "U+0020", "position": 2}]}}
 			],
 			"meta": {"total": 2, "processing_time_ms": 50}
 		}`))
@@ -468,7 +474,18 @@ func TestAvailabilityService_CheckAvailability(t *testing.T) {
 	assert.Nil(t, result.Results[0].Error)
 	assert.Equal(t, models.AvailabilityStatusError, result.Results[1].Status)
 	require.NotNil(t, result.Results[1].Error)
-	assert.Equal(t, "TLD not supported", result.Results[1].Error.Message)
+	assert.Equal(t, "The name contains a space", result.Results[1].Error.Message)
+	assert.Equal(t, 422, result.Results[1].Error.Status)
+	require.NotNil(t, result.Results[1].Error.Code)
+	assert.Equal(t, "ERROR_DOMAIN_NAME_INVALID", *result.Results[1].Error.Code)
+	require.Len(t, result.Results[1].Error.Errors, 1)
+	issue := result.Results[1].Error.Errors[0]
+	assert.Equal(t, "ERROR_DOMAIN_CHARACTER_NOT_ALLOWED", issue.Code)
+	require.NotNil(t, issue.Position)
+	assert.Equal(t, 2, *issue.Position)
+	assert.Equal(t, "example.com", result.Results[0].DomainACE)
+	require.NotNil(t, result.Results[0].IsPremium)
+	assert.False(t, *result.Results[0].IsPremium)
 	assert.Equal(t, 2, result.Meta.Total)
 }
 

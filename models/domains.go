@@ -468,6 +468,12 @@ type DomainContact struct {
 
 	// ContactType is the contact type (registrant, admin, tech, billing).
 	ContactType DomainContactType `json:"contact_type"`
+
+	// Attributes are the registry-specific attributes in use for this
+	// contact in this role: the ones sent with the contact, else those of its
+	// linked contact attribute set, else the registry's default. Nil when the
+	// contact has none.
+	Attributes map[RegistryHandleAttributeType]string `json:"attributes,omitempty"`
 }
 
 // DomainHost represents a subordinate host (glue record) for a domain.
@@ -720,16 +726,47 @@ type DomainRenewRequest struct {
 
 // DomainRenewStatusTransferPending is the Status of a DomainRenewResult whose
 // renewal became a transfer into OpusDNS.
+//
+// Deprecated: The API no longer sends it. A renewal that transfers the domain
+// in answers with Status DomainRenewStatusPending and Method
+// DomainRenewMethodTransferIn; TransferPending reports that.
 const DomainRenewStatusTransferPending = "transfer_pending"
 
-// DomainRenewResult is the outcome of a renewal. The API answers in one of two
-// shapes, and only the fields of that shape are set:
-//
-//   - The domain was renewed: NewExpiryDate and PeriodExtended are set.
-//   - The domain is held at another registrar, so the renewal transfers it
-//     into OpusDNS: Status is DomainRenewStatusTransferPending and RequestID
-//     identifies the request. The transfer's progress is reported as domain
-//     events. Use TransferPending to tell the two apart.
+// The values of DomainRenewResult.Status.
+const (
+	// DomainRenewStatusRenewed means this request renewed the domain.
+	DomainRenewStatusRenewed = "renewed"
+
+	// DomainRenewStatusAlreadyRenewed means the domain had already been
+	// renewed, and this request added nothing.
+	DomainRenewStatusAlreadyRenewed = "already_renewed"
+
+	// DomainRenewStatusPending means the renewal is still pending.
+	DomainRenewStatusPending = "pending"
+)
+
+// DomainRenewMethod is how a domain is renewed and who pays for it.
+type DomainRenewMethod string
+
+const (
+	// DomainRenewMethodOpusDNS means OpusDNS renews the domain in your
+	// account at the renewal price.
+	DomainRenewMethodOpusDNS DomainRenewMethod = "opusdns"
+
+	// DomainRenewMethodTransferIn means the domain is transferred from its
+	// connected registrar into your OpusDNS account at the transfer price.
+	DomainRenewMethodTransferIn DomainRenewMethod = "transfer_in"
+
+	// DomainRenewMethodConnectedRegistrar means the registrar account the
+	// domain is connected through renews it and charges that account.
+	DomainRenewMethodConnectedRegistrar DomainRenewMethod = "connected_registrar"
+)
+
+// DomainRenewResult is the outcome of a renewal. Status says whether the
+// domain was renewed, and Method how. NewExpiryDate is nil while the renewal
+// is pending. When the renewal transfers the domain into OpusDNS,
+// TransferPending is true and RequestID identifies the transfer job, whose
+// progress is reported as domain events.
 type DomainRenewResult struct {
 	// Name is the domain name.
 	Name string `json:"name"`
@@ -740,18 +777,23 @@ type DomainRenewResult struct {
 	// PeriodExtended is the period the registration was extended by.
 	PeriodExtended *DomainPeriod `json:"period_extended,omitempty"`
 
-	// Status is DomainRenewStatusTransferPending when the renewal started a
-	// transfer into OpusDNS, empty otherwise.
+	// Status is the result of the renewal: DomainRenewStatusRenewed,
+	// DomainRenewStatusAlreadyRenewed or DomainRenewStatusPending.
 	Status string `json:"status,omitempty"`
 
-	// RequestID identifies the transfer request when Status is set.
+	// Method is how the domain is renewed and who pays for it.
+	Method DomainRenewMethod `json:"method,omitempty"`
+
+	// RequestID is the ID of the transfer job, when the domain is transferred
+	// in and the renewal is pending.
 	RequestID string `json:"request_id,omitempty"`
 }
 
-// TransferPending reports whether the renewal started a transfer into OpusDNS
-// instead of renewing the domain directly.
+// TransferPending reports whether the renewal transfers the domain into
+// OpusDNS from its connected registrar and is still pending, instead of
+// renewing the domain directly.
 func (r *DomainRenewResult) TransferPending() bool {
-	return r.Status == DomainRenewStatusTransferPending
+	return r.Method == DomainRenewMethodTransferIn && r.Status == DomainRenewStatusPending
 }
 
 // AuthCodeDelivery says how the auth code of a domain is delivered.

@@ -168,6 +168,43 @@ type EventDetails struct {
 
 	// TransferLockUntil is set for the "registrant_change" variant.
 	TransferLockUntil *time.Time `json:"transfer_lock_until,omitempty"`
+
+	// RequestID is set for the "domain_modification" variant: the request ID
+	// that the 202 answer to the update returned.
+	RequestID string `json:"request_id,omitempty"`
+
+	// Part is set for the "domain_modification" variant: one part of the
+	// update and how it ended.
+	Part *DomainModificationPart `json:"part,omitempty"`
+}
+
+// DomainModificationPartStatus is how one part of a domain update ended.
+type DomainModificationPartStatus string
+
+const (
+	DomainModificationPartVerified    DomainModificationPartStatus = "verified"
+	DomainModificationPartAccepted    DomainModificationPartStatus = "accepted"
+	DomainModificationPartFailed      DomainModificationPartStatus = "failed"
+	DomainModificationPartUnconfirmed DomainModificationPartStatus = "unconfirmed"
+)
+
+// DomainModificationPart is one part of a domain update: the fields a single
+// registrar call carries, and how it ended.
+type DomainModificationPart struct {
+	// Fields are the fields this part changes.
+	Fields []string `json:"fields"`
+
+	// Status is how the part ended.
+	Status DomainModificationPartStatus `json:"status"`
+
+	// Message explains the outcome; nil when there is nothing to add.
+	Message *string `json:"message,omitempty"`
+
+	// Before is the value before the change; any JSON type.
+	Before interface{} `json:"before,omitempty"`
+
+	// After is the value after the change; any JSON type.
+	After interface{} `json:"after,omitempty"`
 }
 
 // EventData contains the event-specific data.

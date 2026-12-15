@@ -43,16 +43,76 @@ type DomainAvailability struct {
 	// Marketplace names the aftermarket offering the domain, for
 	// "market_available" results.
 	Marketplace *Marketplace `json:"marketplace,omitempty"`
+
+	// DomainACE is the checked name in its ASCII form.
+	DomainACE string `json:"domain_ace"`
+
+	// DomainUnicode is the checked name in Unicode.
+	DomainUnicode string `json:"domain_unicode"`
+
+	// IsPremium is true if the name, registered or not, is on its registry's
+	// premium list; nil when not known.
+	IsPremium *bool `json:"is_premium,omitempty"`
 }
 
 // DomainAvailabilityError says why an availability check failed for one
 // domain, for example because its TLD is not supported.
 type DomainAvailabilityError struct {
-	// Type classifies the error.
+	// Type classifies the error: "validation_error" or "check_error". Treat
+	// an unknown type as "check_error".
 	Type string `json:"type"`
 
-	// Message describes the error.
+	// Message describes the error; the same sentence as Detail when Detail
+	// is set.
 	Message string `json:"message"`
+
+	// Title is a short summary of the error type (RFC 9457).
+	Title string `json:"title"`
+
+	// Status is the HTTP status code this error would have as a request of
+	// its own.
+	Status int `json:"status"`
+
+	// Code is the machine-readable validation error code, such as
+	// ERROR_DOMAIN_NAME_INVALID; more may be added. Nil for a check_error.
+	Code *string `json:"code,omitempty"`
+
+	// Detail is a human-readable explanation of Code.
+	Detail *string `json:"detail,omitempty"`
+
+	// Errors lists every fixable problem with the name; only present with
+	// ERROR_DOMAIN_NAME_INVALID.
+	Errors []DomainValidationIssue `json:"errors,omitempty"`
+
+	// TLD is the TLD the name was validated against, in ASCII (ACE) form,
+	// such as "xn--p1ai".
+	TLD *string `json:"tld,omitempty"`
+}
+
+// DomainValidationIssue is one fixable problem with a domain name.
+type DomainValidationIssue struct {
+	// Code is the machine-readable problem code, such as
+	// ERROR_DOMAIN_CHARACTER_NOT_ALLOWED.
+	Code string `json:"code"`
+
+	// Detail is a human-readable explanation of the problem.
+	Detail string `json:"detail"`
+
+	// Label is the label the problem is in.
+	Label *string `json:"label,omitempty"`
+
+	// Character is the offending character.
+	Character *string `json:"character,omitempty"`
+
+	// Codepoint is the Unicode codepoint of Character, such as "U+0062".
+	Codepoint *string `json:"codepoint,omitempty"`
+
+	// Position is the 0-based codepoint index of the problem within the
+	// label, after UTS 46 mapping.
+	Position *int `json:"position,omitempty"`
+
+	// Limit is the length limit that was exceeded.
+	Limit *int `json:"limit,omitempty"`
 }
 
 // Marketplace is an aftermarket that offers a domain.
@@ -131,6 +191,12 @@ type DomainAvailabilityResult struct {
 
 	// PremiumPricing contains premium pricing per action (present only when IsPremium is true).
 	PremiumPricing *PremiumPricingResponse `json:"premium_pricing,omitempty"`
+
+	// DomainACE is the checked name in its ASCII form.
+	DomainACE string `json:"domain_ace"`
+
+	// DomainUnicode is the checked name in Unicode.
+	DomainUnicode string `json:"domain_unicode"`
 }
 
 // PremiumPricingResponse contains premium pricing per action for a domain.
@@ -174,6 +240,11 @@ type DomainSuggestion struct {
 	// ConnectedAccount is the organization's own registry account (AMS) the
 	// domain would be registered on, or nil when OpusDNS registers it.
 	ConnectedAccount *DomainAMSAccount `json:"connected_account,omitempty"`
+
+	// Error is set on the exact match of a full domain name query that
+	// could not be checked normally. Available is then false, which does
+	// not mean the domain is taken.
+	Error *DomainAvailabilityError `json:"error,omitempty"`
 }
 
 // DomainAMSAccount is an organization's own registry account (AMS), as a

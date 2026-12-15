@@ -122,6 +122,11 @@ type UserWithRole struct {
 	// Role is the user's role: a built-in role name (see AssignableRole, plus
 	// "owner") or the label of a custom role. Nil when no role is assigned.
 	Role *string `json:"role,omitempty"`
+
+	// RoleManagedBySSO says the role comes from the organization's identity
+	// provider and cannot be changed through the API; the same as
+	// RoleAssignment.ManagedBySSO.
+	RoleManagedBySSO bool `json:"role_managed_by_sso"`
 }
 
 // UserProfile is the authenticated user as GetCurrentUser returns it: the
@@ -138,6 +143,12 @@ type UserProfile struct {
 
 	// Organization carries details of the user's organization.
 	Organization *UserOrganizationMeta `json:"organization,omitempty"`
+
+	// OrganizationAccess says where the user's role reaches in its
+	// organization: the organization itself and which sub-organizations. A
+	// user whose OwnOrganization is false should switch into one of the
+	// sub-organizations.
+	OrganizationAccess *OrganizationAccess `json:"organization_access,omitempty"`
 }
 
 // UserOrganizationMeta carries details of a user's organization.

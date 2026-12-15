@@ -871,10 +871,16 @@ models:
     DNSChanges: DnsChangesResponse
     Domain: DomainResponse
     DomainAvailability: DomainAvailability
+    DomainAvailabilityError: DomainAvailabilityError
+    DomainAvailabilityResult: common__models__domain__domain__DomainAvailabilityResponse
+    DomainContact: DomainContactResponse
     DomainForward: DomainForward
+    DomainModificationPart: DomainModificationPart
+    DomainRenewResult: DomainRenewResponse
     DomainSuggestResponse: DomainSearchResponse
     DomainSuggestion: DomainSearchSuggestionWithPrice
     DomainSummary: DomainSummaryResponse
+    DomainValidationIssue: DomainValidationIssue
     DomainVerification: DomainVerificationResponse
     DuplicateCommand: DuplicateCommand
     EmailForward: EmailForwardResponse
@@ -886,15 +892,22 @@ models:
     JobBatchRetryResponse: JobBatchRetryResponse
     JobBatchStatusResponse: JobBatchStatusResponse
     JobResponse: JobResponse
+    NorIDDeclarationResponse: NorIdDeclarationResponse
     ObjectLog: ObjectLog
     Organization: OrganizationWithBillingData
+    OrganizationAccess: OrganizationAccess
     OrganizationAttribute: OrganizationAttributeResponse
+    OrganizationCredential: OrganizationCredential
     ProductPricing: GetPricesResponse
     RRSet: DnsRrsetResponse
     RecordData: DnsRecordResponse
     Report: PublicReportRes
+    RequestAuthCodeResponse: api__domain__tld_specific__dk__models__RequestAuthcodeResponse
+    RoleAssignment: PublicRoleAssignment
     RoleDefinition: PublicRoleDefinition
+    SubOrganizationAccess: SubOrganizationAccess
     TLDPortfolioEntry: TldResponseShort
+    TLDRegistrantChangeField: RegistrantChangeField
     TLDSpecification: TldSpecificationResponse
     Tag: TagResponse
     TokenResponse: OrganizationTokenResponse
@@ -940,8 +953,16 @@ models:
     - ContactAttributeSet
     - ContactVerificationCase
     - Domain
+    - DomainAvailability
+    - DomainAvailabilityError
+    - DomainAvailabilityResult
+    - DomainContact
     - DomainForward
+    - DomainModificationPart
+    - DomainRenewResult
+    - DomainSuggestion
     - DomainSummary
+    - DomainValidationIssue
     - DomainVerification
     - EmailForward
     - Event
@@ -951,11 +972,21 @@ models:
     - JobBatchRetryResponse
     - JobBatchStatusResponse
     - JobResponse
+    - NorIDDeclarationResponse
     - Organization
+    - OrganizationAccess
+    - OrganizationCredential
     - Report
+    - RoleAssignment
+    - RoleDefinition
+    - SubOrganizationAccess
+    - TLDRegistrantChangeField
+    - TLDSpecification
     - Tag
     - TokenResponse
     - User
+    - UserProfile
+    - UserWithRole
     - VanityNameserverSet
     - Whitelabel
     - Zone
