@@ -89,6 +89,25 @@ func RenewalModePtr(r RenewalMode) *RenewalMode {
 	return &r
 }
 
+// NextActionType is what OpusDNS does to a domain next on its own. The API
+// may add values; treat an unknown value as "other".
+type NextActionType string
+
+const (
+	// NextActionTypeRenew means the domain is renewed and charged; for
+	// monthly billing, the next monthly charge.
+	NextActionTypeRenew NextActionType = "renew"
+
+	// NextActionTypeExpire means the domain is deleted because its renewal
+	// mode is expire.
+	NextActionTypeExpire NextActionType = "expire"
+
+	// NextActionTypePurge means the domain is already deleted and is removed
+	// for good on that date. A restore is only possible during the
+	// registry's redemption period, which ends earlier.
+	NextActionTypePurge NextActionType = "purge"
+)
+
 // DomainContactType represents the type of contact for a domain.
 type DomainContactType string
 
@@ -128,6 +147,13 @@ type Domain struct {
 
 	// Name is the domain name (e.g., "example.com").
 	Name string `json:"name"`
+
+	// NameACE is the domain name in its ASCII form (e.g.,
+	// "xn--dmin-moa0i.example").
+	NameACE string `json:"name_ace"`
+
+	// NameUnicode is the domain name in Unicode (e.g., "dömäin.example").
+	NameUnicode string `json:"name_unicode"`
 
 	// SLD is the second-level domain (e.g., "example" in "example.com").
 	SLD string `json:"sld"`
@@ -195,6 +221,14 @@ type Domain struct {
 	// TransferredOn is when the domain was last transferred to OpusDNS.
 	TransferredOn *time.Time `json:"transferred_on,omitempty"`
 
+	// NextActionType is what OpusDNS does to the domain next on its own. Nil
+	// for externally managed domains and when no date is scheduled.
+	NextActionType *NextActionType `json:"next_action_type,omitempty"`
+
+	// NextActionOn is when NextActionType is due; nil when NextActionType is
+	// nil. It can lie in the past while the action is still being retried.
+	NextActionOn *time.Time `json:"next_action_on,omitempty"`
+
 	// ReadOnly indicates the domain is listed in the portfolio but cannot be
 	// managed, for example while it awaits a migration. Set only by OpusDNS.
 	ReadOnly bool `json:"read_only,omitempty"`
@@ -232,6 +266,12 @@ type Domain struct {
 	// one whose transfer lock is still active. Only present when
 	// registrant_change is requested via Include.
 	RegistrantChange *DomainRegistrantChange `json:"registrant_change,omitempty"`
+
+	// CustomFields are the custom fields the domain's owner sees, by
+	// priority, then key, each with the domain's value. Only present when
+	// custom_fields is requested via Include, or when a create, transfer or
+	// update request sets custom fields.
+	CustomFields []ObjectCustomField `json:"custom_fields,omitempty"`
 }
 
 // DomainRenewalPrice is the price to renew a domain for one period.
@@ -954,6 +994,10 @@ const (
 	// DomainIncludeRegistrantChange includes the registrant change in
 	// progress. GetDomainWithOptions only.
 	DomainIncludeRegistrantChange DomainIncludeField = "registrant_change"
+
+	// DomainIncludeCustomFields includes the custom fields the domain's owner
+	// sees, with the domain's value for each.
+	DomainIncludeCustomFields DomainIncludeField = "custom_fields"
 )
 
 // DomainVerificationKind is the party that requires a domain verification.
@@ -1038,6 +1082,10 @@ type DomainVerification struct {
 	// LastReminderSentOn is when the registrant's email was last reminded;
 	// nil if it never was.
 	LastReminderSentOn *time.Time `json:"last_reminder_sent_on,omitempty"`
+
+	// VerificationURL is where the registrant verifies with the registry;
+	// nil when the registry handles it otherwise.
+	VerificationURL *string `json:"verification_url,omitempty"`
 }
 
 // ActiveDomainVerification is an active verification case as a domain
@@ -1066,6 +1114,10 @@ type ActiveDomainVerification struct {
 
 	// OpenedOn is when the case was opened.
 	OpenedOn *time.Time `json:"opened_on,omitempty"`
+
+	// VerificationURL is where the registrant verifies with the registry;
+	// nil when the registry handles it otherwise.
+	VerificationURL *string `json:"verification_url,omitempty"`
 }
 
 // DomainVerificationListResponse is a page of domain verification cases.

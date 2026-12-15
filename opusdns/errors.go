@@ -51,7 +51,39 @@ var (
 
 	// ErrServerError is returned when the server returns an internal error.
 	ErrServerError = errors.New("opusdns: server error")
+
+	// ErrDomainForwardMetricsRemoved is returned, without a request, by the
+	// deprecated DomainForwardsService metrics methods (GetMetrics,
+	// GetTimeSeries, the Get*Stats breakdowns and GetVisitsByKey): the API
+	// removed the routes they called. It also matches ErrNotFound under
+	// errors.Is, as the API's 404 for those routes did, so a caller that
+	// checked for ErrNotFound keeps working.
+	ErrDomainForwardMetricsRemoved error = &removedRouteError{
+		message: "opusdns: the API removed /v1/domain-forwards/metrics; use /v1/domain-forwards/statistics",
+	}
 )
+
+// removedRouteError is the sentinel for an API route that no longer exists. It
+// reads as its own message and matches ErrNotFound, the error a caller got
+// while the API still answered 404 for the route.
+type removedRouteError struct {
+	message string
+}
+
+// Error implements the error interface.
+func (e *removedRouteError) Error() string {
+	return e.message
+}
+
+// Is reports ErrNotFound; the sentinel itself matches by identity.
+func (e *removedRouteError) Is(target error) bool {
+	return target == ErrNotFound
+}
+
+// Unwrap returns ErrNotFound.
+func (e *removedRouteError) Unwrap() error {
+	return ErrNotFound
+}
 
 // APIError represents an error response from the OpusDNS API.
 type APIError struct {

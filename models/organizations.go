@@ -96,8 +96,9 @@ type Organization struct {
 
 	// TaxRate is the tax rate for the organization.
 	//
-	// Deprecated: It has no effect on billing and the API will stop returning
-	// it. The tax charged on a transaction is that transaction's TaxRate.
+	// Deprecated: It has no effect on billing, and the API no longer returns
+	// it, so it is always nil. The tax charged on a transaction is that
+	// transaction's TaxRate.
 	TaxRate *string `json:"tax_rate,omitempty"`
 
 	// Currency is the currency used by the organization.
@@ -123,6 +124,12 @@ type Organization struct {
 
 	// Users contains the users belonging to this organization.
 	Users []User `json:"users,omitempty"`
+
+	// CustomFields are the custom fields that apply to the organization's
+	// domains, its own and its ancestors', in the order of the custom fields
+	// list (priority, key, id). Only present on organization detail
+	// responses.
+	CustomFields []CustomField `json:"custom_fields,omitempty"`
 
 	// CreatedOn is when the organization was created.
 	CreatedOn *time.Time `json:"created_on,omitempty"`

@@ -167,13 +167,14 @@ func TestUsersService_GetUserWithAttributes(t *testing.T) {
 		assert.Equal(t, "/v1/users/usr_123", r.URL.Path)
 		assert.Equal(t, []string{"phone", "locale"}, r.URL.Query()["attributes"])
 
-		_ = json.NewEncoder(w).Encode(models.User{
-			UserID: "usr_123",
-			Email:  "user@example.com",
-			UserAttributes: map[string]interface{}{
-				"phone": "+1234567890",
-			},
-		})
+		_, _ = w.Write([]byte(`{
+			"user_id": "usr_123",
+			"email": "user@example.com",
+			"user_attributes": {"phone": "+1234567890"},
+			"provisioned_by": "jit",
+			"identity_provider": {"identity_provider_id": "idp_01h45ytscbebyvny4gc8cr8ma2", "display_name": "Example SSO"},
+			"sso_managed_fields": ["username", "email"]
+		}`))
 	}))
 	defer server.Close()
 
@@ -183,6 +184,10 @@ func TestUsersService_GetUserWithAttributes(t *testing.T) {
 	user, err := client.Users.GetUserWithAttributes(context.Background(), "usr_123", []string{"phone", "locale"})
 	require.NoError(t, err)
 	assert.Equal(t, "+1234567890", user.UserAttributes["phone"])
+	assert.Equal(t, models.UserProvisionedByJIT, user.ProvisionedBy)
+	require.NotNil(t, user.IdentityProvider)
+	assert.Equal(t, "Example SSO", user.IdentityProvider.DisplayName)
+	assert.Equal(t, []string{"username", "email"}, user.SSOManagedFields)
 }
 
 func TestUsersService_GetUserPermissions(t *testing.T) {

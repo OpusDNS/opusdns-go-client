@@ -24,6 +24,32 @@ const (
 	UserSortByEmail     UserSortField = "email"
 )
 
+// UserProvisionedBy says how a user was created.
+type UserProvisionedBy string
+
+const (
+	// UserProvisionedByLocal is a user created by sign-up or by an admin.
+	UserProvisionedByLocal UserProvisionedBy = "local"
+
+	// UserProvisionedByJIT is a user created at their first sign-in through
+	// the organization's identity provider.
+	UserProvisionedByJIT UserProvisionedBy = "jit"
+
+	// UserProvisionedBySCIM is a user created by the identity provider's
+	// SCIM client.
+	UserProvisionedBySCIM UserProvisionedBy = "scim"
+)
+
+// UserIdentityProvider is the identity provider that manages a user or that
+// the user signs in through.
+type UserIdentityProvider struct {
+	// IdentityProviderID is the identity provider's ID (prefix "idp_").
+	IdentityProviderID TypeID `json:"identity_provider_id"`
+
+	// DisplayName is the identity provider's display name.
+	DisplayName string `json:"display_name"`
+}
+
 // User represents a user in the OpusDNS system.
 type User struct {
 	// UserID is the unique identifier for the user.
@@ -58,6 +84,20 @@ type User struct {
 
 	// UserAttributes contains requested user attributes.
 	UserAttributes map[string]interface{} `json:"user_attributes,omitempty"`
+
+	// ProvisionedBy says how the user was created.
+	ProvisionedBy UserProvisionedBy `json:"provisioned_by,omitempty"`
+
+	// IdentityProvider is the identity provider that manages the user or
+	// that the user signs in through; nil when there is none. Not present on
+	// the users of an organization response.
+	IdentityProvider *UserIdentityProvider `json:"identity_provider,omitempty"`
+
+	// SSOManagedFields names the fields that come from the user's identity
+	// provider and cannot be changed through the API: username, email,
+	// first_name, last_name. Treat an unknown name as read-only too. Not
+	// present on the users of an organization response.
+	SSOManagedFields []string `json:"sso_managed_fields,omitempty"`
 }
 
 // FullName returns the user's full name.

@@ -45,6 +45,11 @@ const (
 )
 
 // TimeRange represents a domain-forward metrics time range.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type TimeRange string
 
 const (
@@ -326,6 +331,11 @@ type ListDomainForwardsOptions struct {
 }
 
 // DomainForwardMetricsOptions contains options for domain-forward metrics.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardMetricsOptions struct {
 	Hostname    string
 	Domain      string
@@ -335,6 +345,11 @@ type DomainForwardMetricsOptions struct {
 }
 
 // DomainForwardMetrics represents metrics for domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardMetrics struct {
 	// InvokedForwards is the number of forwards that have been invoked.
 	InvokedForwards int `json:"invoked_forwards"`
@@ -350,6 +365,11 @@ type DomainForwardMetrics struct {
 }
 
 // TimeSeriesBucket represents a time series data point.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type TimeSeriesBucket struct {
 	// Timestamp is the timestamp for this bucket.
 	Timestamp time.Time `json:"timestamp"`
@@ -359,12 +379,22 @@ type TimeSeriesBucket struct {
 }
 
 // DomainForwardTimeSeriesResponse represents time series metrics for domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardTimeSeriesResponse struct {
 	// Results contains the time series data points.
 	Results []TimeSeriesBucket `json:"results"`
 }
 
 // GeoStatsBucket represents geographic statistics.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type GeoStatsBucket struct {
 	// Key is the country code.
 	Key string `json:"key"`
@@ -374,12 +404,22 @@ type GeoStatsBucket struct {
 }
 
 // DomainForwardGeoStatsResponse represents geographic statistics for domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardGeoStatsResponse struct {
 	// Results contains the geographic statistics.
 	Results []GeoStatsBucket `json:"results"`
 }
 
 // BrowserStatsBucket represents browser statistics.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type BrowserStatsBucket struct {
 	// Key is the browser name.
 	Key string `json:"key"`
@@ -392,12 +432,22 @@ type BrowserStatsBucket struct {
 }
 
 // DomainForwardBrowserStatsResponse represents browser statistics for domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardBrowserStatsResponse struct {
 	// Results contains the browser statistics.
 	Results []BrowserStatsBucket `json:"results"`
 }
 
 // PlatformStatsBucket represents platform/OS statistics.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type PlatformStatsBucket struct {
 	// Key is the platform/OS name.
 	Key string `json:"key"`
@@ -410,12 +460,22 @@ type PlatformStatsBucket struct {
 }
 
 // DomainForwardPlatformStatsResponse represents platform statistics for domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardPlatformStatsResponse struct {
 	// Results contains the platform statistics.
 	Results []PlatformStatsBucket `json:"results"`
 }
 
 // ReferrerStatsBucket represents referrer statistics.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type ReferrerStatsBucket struct {
 	// Key is the referrer URL or domain.
 	Key string `json:"key"`
@@ -428,12 +488,22 @@ type ReferrerStatsBucket struct {
 }
 
 // DomainForwardReferrerStatsResponse represents referrer statistics for domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardReferrerStatsResponse struct {
 	// Results contains the referrer statistics.
 	Results []ReferrerStatsBucket `json:"results"`
 }
 
 // StatusCodeStatsBucket represents HTTP status code statistics.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type StatusCodeStatsBucket struct {
 	// Key is the HTTP status code.
 	Key string `json:"key"`
@@ -443,12 +513,22 @@ type StatusCodeStatsBucket struct {
 }
 
 // DomainForwardStatusCodeStatsResponse represents status code statistics for domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardStatusCodeStatsResponse struct {
 	// Results contains the status code statistics.
 	Results []StatusCodeStatsBucket `json:"results"`
 }
 
 // UserAgentStatsBucket represents user agent statistics.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type UserAgentStatsBucket struct {
 	// Key is the user agent string.
 	Key string `json:"key"`
@@ -461,12 +541,22 @@ type UserAgentStatsBucket struct {
 }
 
 // DomainForwardUserAgentStatsResponse represents user agent statistics for domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardUserAgentStatsResponse struct {
 	// Results contains the user agent statistics.
 	Results []UserAgentStatsBucket `json:"results"`
 }
 
 // VisitsByKeyBucket represents visits grouped by a key.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type VisitsByKeyBucket struct {
 	// Key is the grouping key.
 	Key string `json:"key"`
@@ -479,6 +569,11 @@ type VisitsByKeyBucket struct {
 }
 
 // DomainForwardVisitsByKeyResponse represents visits grouped by key for domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardVisitsByKeyResponse struct {
 	// Results contains the visits by key data.
 	Results []VisitsByKeyBucket `json:"results"`
@@ -503,6 +598,11 @@ type ListDomainForwardZonesOptions struct {
 }
 
 // MetricsGrouping is the key a visits-by-key breakdown groups on.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type MetricsGrouping string
 
 const (
@@ -523,6 +623,11 @@ const (
 )
 
 // DomainForwardVisitsByKeyOptions adds the grouping key to a metrics query.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so the methods
+// that use this type send no request and return an error. GET
+// /v1/domain-forwards/statistics replaces those routes; the client does not
+// bind it yet.
 type DomainForwardVisitsByKeyOptions struct {
 	DomainForwardMetricsOptions
 

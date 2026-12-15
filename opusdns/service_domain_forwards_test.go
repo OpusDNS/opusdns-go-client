@@ -408,125 +408,43 @@ func TestDomainForwardsService_DisableDomainForward(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestDomainForwardsService_GetMetrics(t *testing.T) {
+func TestDomainForwardsService_RemovedMetricsSendNoRequest(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		assert.Equal(t, "GET", r.Method)
-		assert.Equal(t, "/v1/domain-forwards/metrics", r.URL.Path)
-		assert.Equal(t, "example.com", r.URL.Query().Get("hostname"))
-		assert.Equal(t, "7d", r.URL.Query().Get("time_range"))
-
-		_ = json.NewEncoder(w).Encode(models.DomainForwardMetrics{
-			InvokedForwards:    3,
-			ConfiguredForwards: 5,
-			TotalVisits:        100,
-			UniqueVisits:       80,
-		})
+		t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+		w.WriteHeader(http.StatusInternalServerError)
 	}))
 	defer server.Close()
 
 	client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
 	require.NoError(t, err)
 
-	metrics, err := client.DomainForwards.GetMetrics(context.Background(), &models.DomainForwardMetricsOptions{
-		Hostname:  "example.com",
-		TimeRange: models.TimeRange7D,
-	})
-	require.NoError(t, err)
-	require.NotNil(t, metrics)
-	assert.Equal(t, 100, metrics.TotalVisits)
-	assert.Equal(t, 5, metrics.ConfiguredForwards)
-}
+	ctx := context.Background()
+	opts := &models.DomainForwardMetricsOptions{Hostname: "example.com"} //nolint:staticcheck // the deprecated stubs are under test
+	forwards := client.DomainForwards
 
-func TestDomainForwardsService_MetricsBreakdowns(t *testing.T) {
-	excludeBots := true
-	opts := &models.DomainForwardMetricsOptions{
-		Hostname:    "www.example.com",
-		Domain:      "example.com",
-		Protocol:    models.HttpProtocolHTTPS,
-		TimeRange:   models.TimeRange7D,
-		ExcludeBots: &excludeBots,
+	calls := map[string]func() (interface{}, error){
+		"GetMetrics":         func() (interface{}, error) { return forwards.GetMetrics(ctx, opts) },
+		"GetTimeSeries":      func() (interface{}, error) { return forwards.GetTimeSeries(ctx, opts) },
+		"GetGeoStats":        func() (interface{}, error) { return forwards.GetGeoStats(ctx, opts) },
+		"GetBrowserStats":    func() (interface{}, error) { return forwards.GetBrowserStats(ctx, opts) },
+		"GetPlatformStats":   func() (interface{}, error) { return forwards.GetPlatformStats(ctx, opts) },
+		"GetReferrerStats":   func() (interface{}, error) { return forwards.GetReferrerStats(ctx, opts) },
+		"GetStatusCodeStats": func() (interface{}, error) { return forwards.GetStatusCodeStats(ctx, opts) },
+		"GetUserAgentStats":  func() (interface{}, error) { return forwards.GetUserAgentStats(ctx, opts) },
+		"GetVisitsByKey": func() (interface{}, error) {
+			return forwards.GetVisitsByKey(ctx, &models.DomainForwardVisitsByKeyOptions{Grouping: models.MetricsGroupingURL}) //nolint:staticcheck // the deprecated stubs are under test
+		},
+	}
+	for name, call := range calls {
+		result, err := call()
+		assert.ErrorIs(t, err, ErrDomainForwardMetricsRemoved, name)
+		assert.ErrorIs(t, err, ErrNotFound, name)
+		assert.True(t, IsNotFoundError(err), name)
+		assert.Nil(t, result, name)
 	}
 
-	assertQuery := func(t *testing.T, r *http.Request) {
-		t.Helper()
-		query := r.URL.Query()
-		assert.Equal(t, "GET", r.Method)
-		assert.Equal(t, "www.example.com", query.Get("hostname"))
-		assert.Equal(t, "example.com", query.Get("domain"))
-		assert.Equal(t, "https", query.Get("protocol"))
-		assert.Equal(t, "7d", query.Get("time_range"))
-		assert.Equal(t, "true", query.Get("exclude_bots"))
-	}
-
-	cases := []struct {
-		name string
-		path string
-		call func(*Client, context.Context) error
-	}{
-		{"time-series", "/v1/domain-forwards/metrics/time-series", func(c *Client, ctx context.Context) error {
-			_, err := c.DomainForwards.GetTimeSeries(ctx, opts)
-			return err
-		}},
-		{"geo", "/v1/domain-forwards/metrics/geo", func(c *Client, ctx context.Context) error {
-			_, err := c.DomainForwards.GetGeoStats(ctx, opts)
-			return err
-		}},
-		{"browser", "/v1/domain-forwards/metrics/browser", func(c *Client, ctx context.Context) error {
-			_, err := c.DomainForwards.GetBrowserStats(ctx, opts)
-			return err
-		}},
-		{"platform", "/v1/domain-forwards/metrics/platform", func(c *Client, ctx context.Context) error {
-			_, err := c.DomainForwards.GetPlatformStats(ctx, opts)
-			return err
-		}},
-		{"referrer", "/v1/domain-forwards/metrics/referrer", func(c *Client, ctx context.Context) error {
-			_, err := c.DomainForwards.GetReferrerStats(ctx, opts)
-			return err
-		}},
-		{"status-code", "/v1/domain-forwards/metrics/status-code", func(c *Client, ctx context.Context) error {
-			_, err := c.DomainForwards.GetStatusCodeStats(ctx, opts)
-			return err
-		}},
-		{"user-agent", "/v1/domain-forwards/metrics/user-agent", func(c *Client, ctx context.Context) error {
-			_, err := c.DomainForwards.GetUserAgentStats(ctx, opts)
-			return err
-		}},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				assertQuery(t, r)
-				assert.Equal(t, tc.path, r.URL.Path)
-				_, _ = w.Write([]byte(`{"results":[{"key":"DE","total":7}]}`))
-			}))
-			defer server.Close()
-
-			client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
-			require.NoError(t, err)
-			require.NoError(t, tc.call(client, context.Background()))
-		})
-	}
-}
-
-func TestDomainForwardsService_GetVisitsByKey(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		assert.Equal(t, "/v1/domain-forwards/metrics/visits-by-key", r.URL.Path)
-		assert.Equal(t, "fqdn", r.URL.Query().Get("grouping"))
-		assert.Equal(t, "example.com", r.URL.Query().Get("domain"))
-
-		_, _ = w.Write([]byte(`{"results":[{"key":"www.example.com","total":3}]}`))
-	}))
-	defer server.Close()
-
-	client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
-	require.NoError(t, err)
-
-	_, err = client.DomainForwards.GetVisitsByKey(context.Background(), &models.DomainForwardVisitsByKeyOptions{
-		DomainForwardMetricsOptions: models.DomainForwardMetricsOptions{Domain: "example.com"},
-		Grouping:                    models.MetricsGroupingFQDN,
-	})
-	require.NoError(t, err)
+	assert.NotContains(t, ErrDomainForwardMetricsRemoved.Error(), "not found")
+	assert.NotErrorIs(t, ErrNotFound, ErrDomainForwardMetricsRemoved)
 }
 
 func TestDomainForwardsService_ListZones(t *testing.T) {

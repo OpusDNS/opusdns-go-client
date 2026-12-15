@@ -99,6 +99,35 @@ operations:
     status: excluded
     reason: "server-sent event stream; not a request/response operation"
 
+  # --- connect (9) ---
+  "DELETE /v1/connect/registrars/{registrar_credential_id}":
+    status: deferred
+    reason: "connected registrar accounts are new in this sync; not bound until a consumer needs them"
+  "DELETE /v1/connect/registrars/{registrar_credential_id}/sync":
+    status: deferred
+    reason: "connected registrar accounts are new in this sync; not bound until a consumer needs them"
+  "GET /v1/connect/registrars":
+    status: deferred
+    reason: "connected registrar accounts are new in this sync; not bound until a consumer needs them"
+  "GET /v1/connect/registrars/{registrar_credential_id}":
+    status: deferred
+    reason: "connected registrar accounts are new in this sync; not bound until a consumer needs them"
+  "GET /v1/connect/registrars/{registrar_credential_id}/sync":
+    status: deferred
+    reason: "connected registrar accounts are new in this sync; not bound until a consumer needs them"
+  "GET /v1/connect/registrars/{registrar_credential_id}/sync/failures":
+    status: deferred
+    reason: "connected registrar accounts are new in this sync; not bound until a consumer needs them"
+  "POST /v1/connect/registrars":
+    status: deferred
+    reason: "connected registrar accounts are new in this sync; not bound until a consumer needs them"
+  "POST /v1/connect/registrars/{registrar_credential_id}/sync":
+    status: deferred
+    reason: "connected registrar accounts are new in this sync; not bound until a consumer needs them"
+  "PUT /v1/connect/registrars/{registrar_credential_id}":
+    status: deferred
+    reason: "connected registrar accounts are new in this sync; not bound until a consumer needs them"
+
   # --- contact (20) ---
   "DELETE /v1/contacts/attribute-sets/{contact_attribute_set_id}":
     status: implemented
@@ -160,6 +189,26 @@ operations:
   "PUT /v1/contacts/{contact_id}/verification":
     status: excluded
     reason: "unauthenticated token flow completed in a browser, not by an API client"
+
+  # --- custom_field (6) ---
+  "DELETE /v1/custom-fields/{custom_field_id}":
+    status: deferred
+    reason: "custom fields are new in this sync; not bound until a consumer needs them. Domain.CustomFields and Organization.CustomFields read them"
+  "GET /v1/custom-fields":
+    status: deferred
+    reason: "custom fields are new in this sync; not bound until a consumer needs them. Domain.CustomFields and Organization.CustomFields read them"
+  "GET /v1/custom-fields/{custom_field_id}":
+    status: deferred
+    reason: "custom fields are new in this sync; not bound until a consumer needs them. Domain.CustomFields and Organization.CustomFields read them"
+  "PATCH /v1/custom-fields/{custom_field_id}":
+    status: deferred
+    reason: "custom fields are new in this sync; not bound until a consumer needs them. Domain.CustomFields and Organization.CustomFields read them"
+  "POST /v1/custom-fields":
+    status: deferred
+    reason: "custom fields are new in this sync; not bound until a consumer needs them. Domain.CustomFields and Organization.CustomFields read them"
+  "POST /v1/custom-fields/objects":
+    status: deferred
+    reason: "custom fields are new in this sync; not bound until a consumer needs them. Domain.CustomFields and Organization.CustomFields read them"
 
   # --- dns (21) ---
   "DELETE /v1/dns/{zone_name}":
@@ -294,7 +343,7 @@ operations:
     status: implemented
     method: Domains.PutDNSSEC
 
-  # --- domain,domain_tld_specific (15) ---
+  # --- domain,domain_tld_specific (16) ---
   # The nine auth_code/request routes are deprecated upstream in favour of
   # POST /v1/domains/{domain_reference}/auth-code (Domains.RequestDomainAuthCode).
   # Domains.RequestAuthCode stays bound while the API still serves them.
@@ -313,6 +362,9 @@ operations:
   "POST /v1/domains/tld-specific/cz/{domain_reference}/auth_code/request":
     status: implemented
     method: Domains.RequestAuthCode
+  "POST /v1/domains/tld-specific/de/{domain_reference}/authinfo2":
+    status: deferred
+    reason: "DENIC AuthInfo2 is new in this sync; not bound until a consumer needs it"
   "POST /v1/domains/tld-specific/de/{domain_reference}/transit":
     status: implemented
     method: Domains.TransitDEDomain
@@ -344,7 +396,9 @@ operations:
     status: excluded
     reason: "unauthenticated token flow completed in a browser, not by an API client"
 
-  # --- domain_forward (20) ---
+  # --- domain_forward (13) ---
+  # The statistics routes replace /v1/domain-forwards/metrics, which the API
+  # removed (OpusDNS/opusdns-api#6629) and the client dropped with it.
   "DELETE /v1/domain-forwards/{hostname}":
     status: implemented
     method: DomainForwards.DeleteDomainForward
@@ -354,33 +408,12 @@ operations:
   "GET /v1/domain-forwards":
     status: implemented
     method: DomainForwards.ListDomainForwardsPage
-  "GET /v1/domain-forwards/metrics":
-    status: implemented
-    method: DomainForwards.GetMetrics
-  "GET /v1/domain-forwards/metrics/browser":
-    status: implemented
-    method: DomainForwards.GetBrowserStats
-  "GET /v1/domain-forwards/metrics/geo":
-    status: implemented
-    method: DomainForwards.GetGeoStats
-  "GET /v1/domain-forwards/metrics/platform":
-    status: implemented
-    method: DomainForwards.GetPlatformStats
-  "GET /v1/domain-forwards/metrics/referrer":
-    status: implemented
-    method: DomainForwards.GetReferrerStats
-  "GET /v1/domain-forwards/metrics/status-code":
-    status: implemented
-    method: DomainForwards.GetStatusCodeStats
-  "GET /v1/domain-forwards/metrics/time-series":
-    status: implemented
-    method: DomainForwards.GetTimeSeries
-  "GET /v1/domain-forwards/metrics/user-agent":
-    status: implemented
-    method: DomainForwards.GetUserAgentStats
-  "GET /v1/domain-forwards/metrics/visits-by-key":
-    status: implemented
-    method: DomainForwards.GetVisitsByKey
+  "GET /v1/domain-forwards/statistics":
+    status: deferred
+    reason: "replaces the removed metrics routes; read-only analytics, not bound until a consumer needs them"
+  "GET /v1/domain-forwards/statistics/movers":
+    status: deferred
+    reason: "read-only analytics like GET /v1/domain-forwards/statistics; bound together with it"
   "GET /v1/domain-forwards/{hostname}":
     status: implemented
     method: DomainForwards.GetDomainForward
@@ -544,7 +577,42 @@ operations:
     status: implemented
     method: VanityNameservers.RetrySet
 
-  # --- organization (26) ---
+  # --- orders (11) ---
+  "DELETE /v1/orders/{order_id}":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+  "DELETE /v1/orders/{order_id}/items/{item_id}":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+  "GET /v1/orders":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+  "GET /v1/orders/pre-registrations/priority-access":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+  "GET /v1/orders/pre-registrations/priority-access/eligibility":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+  "GET /v1/orders/{order_id}":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+  "GET /v1/orders/{order_id}/items/{item_id}/delivery":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+  "PATCH /v1/orders/{order_id}/items/{item_id}":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+  "POST /v1/orders":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+  "POST /v1/orders/{order_id}/items/{item_id}/recheck":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+  "POST /v1/orders/{order_id}/recheck":
+    status: deferred
+    reason: "orders and pre-registrations are new in this sync; not bound until a consumer needs them"
+
+  # --- organization (27) ---
   "DELETE /v1/organizations/ip-restrictions/{ip_restriction_id}":
     status: implemented
     method: Organizations.DeleteIPRestriction
@@ -623,6 +691,9 @@ operations:
   "POST /v1/organizations/roles":
     status: implemented
     method: Organizations.CreateRole
+  "POST /v1/organizations/{organization_id}/ownership-transfer":
+    status: deferred
+    reason: "ownership transfer is new in this sync; it is an owner-only action that takes an OAuth2 bearer token, not an API key, and is not bound until a consumer needs it"
 
   # --- organization,product_waitlist (2) ---
   "GET /v1/organizations/product-waitlist":

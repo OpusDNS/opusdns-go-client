@@ -248,11 +248,27 @@ func TestDomainsService_GetDomainWithOptions(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "GET", r.Method)
 		assert.Equal(t, "/v1/domains/example.com", r.URL.Path)
-		assert.Equal(t, []string{"tags", "connected_account", "registrant_change"}, r.URL.Query()["include"])
+		assert.Equal(t, []string{"tags", "connected_account", "registrant_change", "custom_fields"}, r.URL.Query()["include"])
 
 		_, _ = w.Write([]byte(`{
 			"domain_id": "domain_123",
 			"name": "example.com",
+			"name_ace": "example.com",
+			"name_unicode": "example.com",
+			"next_action_type": "renew",
+			"next_action_on": "2027-10-01T00:00:00Z",
+			"custom_fields": [{
+				"custom_field_id": "custom_field_01h45ytscbebyvny4gc8cr8ma2",
+				"key": "cost_center",
+				"label": "Cost center",
+				"type": "select",
+				"config": {"options": ["marketing", "sales"]},
+				"priority": 0,
+				"required": false,
+				"visible": true,
+				"inherited": true,
+				"value": "marketing"
+			}],
 			"active_verifications": [{
 				"verification_id": "domain_verification_1",
 				"source": "ICANN",
@@ -261,7 +277,8 @@ func TestDomainsService_GetDomainWithOptions(t *testing.T) {
 				"claims": ["email"],
 				"deadlines": [{"type": "verification", "date": "2026-11-12T00:00:00Z"}, {"type": "deletion", "date": "2026-11-27T00:00:00Z"}],
 				"contact_id": "contact_2",
-				"opened_on": "2026-10-28T00:00:00Z"
+				"opened_on": "2026-10-28T00:00:00Z",
+				"verification_url": "https://registry.example/verify/abc"
 			}],
 			"connected_account": {"type": "ras", "registrar_credential_id": "registrar_credential_1", "name": "My InterNetX", "registrar": "INTERNETX"},
 			"registrant_change": {
@@ -290,11 +307,24 @@ func TestDomainsService_GetDomainWithOptions(t *testing.T) {
 			models.DomainIncludeTags,
 			models.DomainIncludeConnectedAccount,
 			models.DomainIncludeRegistrantChange,
+			models.DomainIncludeCustomFields,
 		},
 	})
 
 	require.NoError(t, err)
 	assert.Equal(t, "example.com", domain.Name)
+	assert.Equal(t, "example.com", domain.NameACE)
+	assert.Equal(t, "example.com", domain.NameUnicode)
+	require.NotNil(t, domain.NextActionType)
+	assert.Equal(t, models.NextActionTypeRenew, *domain.NextActionType)
+	require.NotNil(t, domain.NextActionOn)
+
+	require.Len(t, domain.CustomFields, 1)
+	field := domain.CustomFields[0]
+	assert.Equal(t, models.CustomFieldID("custom_field_01h45ytscbebyvny4gc8cr8ma2"), field.CustomFieldID)
+	assert.Equal(t, models.CustomFieldTypeSelect, field.Type)
+	assert.True(t, field.Inherited)
+	assert.Equal(t, "marketing", field.Value)
 
 	require.NotNil(t, domain.ConnectedAccount)
 	assert.Equal(t, models.ConnectedAccountTypeRAS, domain.ConnectedAccount.Type)
@@ -317,6 +347,8 @@ func TestDomainsService_GetDomainWithOptions(t *testing.T) {
 	require.Len(t, active.Deadlines, 2)
 	assert.Equal(t, models.VerificationDeadlineTypeDeletion, active.Deadlines[1].Type)
 	assert.Equal(t, models.ContactID("contact_2"), active.ContactID)
+	require.NotNil(t, active.VerificationURL)
+	assert.Equal(t, "https://registry.example/verify/abc", *active.VerificationURL)
 }
 
 func TestDomainsService_CreateDomain(t *testing.T) {

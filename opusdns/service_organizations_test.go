@@ -390,10 +390,24 @@ func TestOrganizationsService_GetOrganization(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "GET", r.Method)
 		assert.Equal(t, "/v1/organizations/organization_123", r.URL.Path)
-		_ = json.NewEncoder(w).Encode(models.Organization{
-			OrganizationID: "organization_123",
-			Name:           "Example",
-		})
+		_, _ = w.Write([]byte(`{
+			"organization_id": "organization_123",
+			"name": "Example",
+			"custom_fields": [{
+				"custom_field_id": "custom_field_01h45ytscbebyvny4gc8cr8ma2",
+				"organization_id": "organization_parent",
+				"key": "cost_center",
+				"label": "Cost center",
+				"type": "string",
+				"config": {},
+				"priority": 10,
+				"required": true,
+				"visible": true,
+				"inherited": true,
+				"created_on": "2026-12-01T00:00:00Z",
+				"updated_on": "2026-12-02T00:00:00Z"
+			}]
+		}`))
 	}))
 	defer server.Close()
 
@@ -405,6 +419,16 @@ func TestOrganizationsService_GetOrganization(t *testing.T) {
 	require.NotNil(t, org)
 	assert.Equal(t, models.OrganizationID("organization_123"), org.OrganizationID)
 	assert.Equal(t, "Example", org.Name)
+
+	require.Len(t, org.CustomFields, 1)
+	field := org.CustomFields[0]
+	assert.Equal(t, models.OrganizationID("organization_parent"), field.OrganizationID)
+	assert.Equal(t, "cost_center", field.Key)
+	assert.Equal(t, models.CustomFieldTypeString, field.Type)
+	assert.Equal(t, 10, field.Priority)
+	assert.True(t, field.Required)
+	assert.True(t, field.Inherited)
+	require.NotNil(t, field.CreatedOn)
 }
 
 func TestOrganizationsService_UpdateOrganization(t *testing.T) {
