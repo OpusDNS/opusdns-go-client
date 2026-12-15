@@ -355,32 +355,32 @@ operations:
     status: implemented
     method: DomainForwards.ListDomainForwardsPage
   "GET /v1/domain-forwards/metrics":
-    status: implemented
-    method: DomainForwards.GetMetrics
+    status: excluded
+    reason: "removed from the API (OpusDNS/opusdns-api#6629); the next spec sync drops the entry"
   "GET /v1/domain-forwards/metrics/browser":
-    status: implemented
-    method: DomainForwards.GetBrowserStats
+    status: excluded
+    reason: "removed from the API (OpusDNS/opusdns-api#6629); the next spec sync drops the entry"
   "GET /v1/domain-forwards/metrics/geo":
-    status: implemented
-    method: DomainForwards.GetGeoStats
+    status: excluded
+    reason: "removed from the API (OpusDNS/opusdns-api#6629); the next spec sync drops the entry"
   "GET /v1/domain-forwards/metrics/platform":
-    status: implemented
-    method: DomainForwards.GetPlatformStats
+    status: excluded
+    reason: "removed from the API (OpusDNS/opusdns-api#6629); the next spec sync drops the entry"
   "GET /v1/domain-forwards/metrics/referrer":
-    status: implemented
-    method: DomainForwards.GetReferrerStats
+    status: excluded
+    reason: "removed from the API (OpusDNS/opusdns-api#6629); the next spec sync drops the entry"
   "GET /v1/domain-forwards/metrics/status-code":
-    status: implemented
-    method: DomainForwards.GetStatusCodeStats
+    status: excluded
+    reason: "removed from the API (OpusDNS/opusdns-api#6629); the next spec sync drops the entry"
   "GET /v1/domain-forwards/metrics/time-series":
-    status: implemented
-    method: DomainForwards.GetTimeSeries
+    status: excluded
+    reason: "removed from the API (OpusDNS/opusdns-api#6629); the next spec sync drops the entry"
   "GET /v1/domain-forwards/metrics/user-agent":
-    status: implemented
-    method: DomainForwards.GetUserAgentStats
+    status: excluded
+    reason: "removed from the API (OpusDNS/opusdns-api#6629); the next spec sync drops the entry"
   "GET /v1/domain-forwards/metrics/visits-by-key":
-    status: implemented
-    method: DomainForwards.GetVisitsByKey
+    status: excluded
+    reason: "removed from the API (OpusDNS/opusdns-api#6629); the next spec sync drops the entry"
   "GET /v1/domain-forwards/{hostname}":
     status: implemented
     method: DomainForwards.GetDomainForward

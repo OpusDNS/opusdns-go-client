@@ -549,17 +549,10 @@ forward, err := client.DomainForwards.CreateDomainForward(ctx, &models.DomainFor
     HTTP:     &models.DomainForwardProtocolSetRequest{Redirects: []models.HttpRedirectRequest{redirect}},
     HTTPS:    &models.DomainForwardProtocolSetRequest{Redirects: []models.HttpRedirectRequest{redirect}},
 })
-
-// Traffic metrics, overall and broken down
-opts := &models.DomainForwardMetricsOptions{Hostname: "old-domain.com", TimeRange: models.TimeRange7D}
-metrics, err := client.DomainForwards.GetMetrics(ctx, opts)
-geo, err := client.DomainForwards.GetGeoStats(ctx, opts)
-series, err := client.DomainForwards.GetTimeSeries(ctx, opts)
 ```
 
-`GetBrowserStats`, `GetPlatformStats`, `GetReferrerStats`, `GetStatusCodeStats`,
-`GetUserAgentStats` and `GetVisitsByKey` complete the set. `ListZones` lists the
-zones that have forwards, on both `DomainForwards` and `EmailForwards`.
+`ListZones` lists the zones that have forwards, on both `DomainForwards` and
+`EmailForwards`. The client does not read forward traffic statistics yet.
 
 ## Jobs (Async Batch Operations)
 
