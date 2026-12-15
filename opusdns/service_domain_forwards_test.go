@@ -438,8 +438,13 @@ func TestDomainForwardsService_RemovedMetricsSendNoRequest(t *testing.T) {
 	for name, call := range calls {
 		result, err := call()
 		assert.ErrorIs(t, err, ErrDomainForwardMetricsRemoved, name)
+		assert.ErrorIs(t, err, ErrNotFound, name)
+		assert.True(t, IsNotFoundError(err), name)
 		assert.Nil(t, result, name)
 	}
+
+	assert.NotContains(t, ErrDomainForwardMetricsRemoved.Error(), "not found")
+	assert.NotErrorIs(t, ErrNotFound, ErrDomainForwardMetricsRemoved)
 }
 
 func TestDomainForwardsService_ListZones(t *testing.T) {

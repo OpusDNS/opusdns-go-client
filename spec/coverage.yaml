@@ -693,7 +693,7 @@ operations:
     method: Organizations.CreateRole
   "POST /v1/organizations/{organization_id}/ownership-transfer":
     status: deferred
-    reason: "ownership transfer is new in this sync; not bound until a consumer needs it"
+    reason: "ownership transfer is new in this sync; it is an owner-only action that takes an OAuth2 bearer token, not an API key, and is not bound until a consumer needs it"
 
   # --- organization,product_waitlist (2) ---
   "GET /v1/organizations/product-waitlist":
