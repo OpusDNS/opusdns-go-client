@@ -258,6 +258,87 @@ func isJSONArray(body []byte) bool {
 	return len(body) > 0 && body[0] == '['
 }
 
+// GetMetrics retrieves aggregate domain-forward metrics.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so GetMetrics sends
+// no request and returns ErrDomainForwardMetricsRemoved. GET
+// /v1/domain-forwards/statistics replaces it; the client does not bind it yet.
+func (s *DomainForwardsService) GetMetrics(ctx context.Context, opts *models.DomainForwardMetricsOptions) (*models.DomainForwardMetrics, error) {
+	return nil, ErrDomainForwardMetricsRemoved
+}
+
+// GetTimeSeries retrieves visits over time for the matching domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so GetTimeSeries sends
+// no request and returns ErrDomainForwardMetricsRemoved. GET
+// /v1/domain-forwards/statistics replaces it; the client does not bind it yet.
+func (s *DomainForwardsService) GetTimeSeries(ctx context.Context, opts *models.DomainForwardMetricsOptions) (*models.DomainForwardTimeSeriesResponse, error) {
+	return nil, ErrDomainForwardMetricsRemoved
+}
+
+// GetGeoStats retrieves visits by country for the matching domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so GetGeoStats sends
+// no request and returns ErrDomainForwardMetricsRemoved. GET
+// /v1/domain-forwards/statistics replaces it; the client does not bind it yet.
+func (s *DomainForwardsService) GetGeoStats(ctx context.Context, opts *models.DomainForwardMetricsOptions) (*models.DomainForwardGeoStatsResponse, error) {
+	return nil, ErrDomainForwardMetricsRemoved
+}
+
+// GetBrowserStats retrieves visits by browser for the matching domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so GetBrowserStats sends
+// no request and returns ErrDomainForwardMetricsRemoved. GET
+// /v1/domain-forwards/statistics replaces it; the client does not bind it yet.
+func (s *DomainForwardsService) GetBrowserStats(ctx context.Context, opts *models.DomainForwardMetricsOptions) (*models.DomainForwardBrowserStatsResponse, error) {
+	return nil, ErrDomainForwardMetricsRemoved
+}
+
+// GetPlatformStats retrieves visits by platform for the matching domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so GetPlatformStats sends
+// no request and returns ErrDomainForwardMetricsRemoved. GET
+// /v1/domain-forwards/statistics replaces it; the client does not bind it yet.
+func (s *DomainForwardsService) GetPlatformStats(ctx context.Context, opts *models.DomainForwardMetricsOptions) (*models.DomainForwardPlatformStatsResponse, error) {
+	return nil, ErrDomainForwardMetricsRemoved
+}
+
+// GetReferrerStats retrieves visits by referrer for the matching domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so GetReferrerStats sends
+// no request and returns ErrDomainForwardMetricsRemoved. GET
+// /v1/domain-forwards/statistics replaces it; the client does not bind it yet.
+func (s *DomainForwardsService) GetReferrerStats(ctx context.Context, opts *models.DomainForwardMetricsOptions) (*models.DomainForwardReferrerStatsResponse, error) {
+	return nil, ErrDomainForwardMetricsRemoved
+}
+
+// GetStatusCodeStats retrieves visits by HTTP status code for the matching domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so GetStatusCodeStats sends
+// no request and returns ErrDomainForwardMetricsRemoved. GET
+// /v1/domain-forwards/statistics replaces it; the client does not bind it yet.
+func (s *DomainForwardsService) GetStatusCodeStats(ctx context.Context, opts *models.DomainForwardMetricsOptions) (*models.DomainForwardStatusCodeStatsResponse, error) {
+	return nil, ErrDomainForwardMetricsRemoved
+}
+
+// GetUserAgentStats retrieves visits by user agent for the matching domain forwards.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so GetUserAgentStats sends
+// no request and returns ErrDomainForwardMetricsRemoved. GET
+// /v1/domain-forwards/statistics replaces it; the client does not bind it yet.
+func (s *DomainForwardsService) GetUserAgentStats(ctx context.Context, opts *models.DomainForwardMetricsOptions) (*models.DomainForwardUserAgentStatsResponse, error) {
+	return nil, ErrDomainForwardMetricsRemoved
+}
+
+// GetVisitsByKey retrieves visit counts grouped by the requested key.
+//
+// Deprecated: The API removed /v1/domain-forwards/metrics, so GetVisitsByKey sends
+// no request and returns ErrDomainForwardMetricsRemoved. GET
+// /v1/domain-forwards/statistics replaces it; the client does not bind it yet.
+func (s *DomainForwardsService) GetVisitsByKey(ctx context.Context, opts *models.DomainForwardVisitsByKeyOptions) (*models.DomainForwardVisitsByKeyResponse, error) {
+	return nil, ErrDomainForwardMetricsRemoved
+}
+
 // ListZonesPage retrieves one page of zones that have domain forwards.
 func (s *DomainForwardsService) ListZonesPage(ctx context.Context, opts *models.ListDomainForwardZonesOptions) (*models.DomainForwardZoneListResponse, error) {
 	path := s.client.http.BuildPath("dns", "domain-forwards")

@@ -96,8 +96,9 @@ type Organization struct {
 
 	// TaxRate is the tax rate for the organization.
 	//
-	// Deprecated: It has no effect on billing and the API will stop returning
-	// it. The tax charged on a transaction is that transaction's TaxRate.
+	// Deprecated: It has no effect on billing, and the API no longer returns
+	// it, so it is always nil. The tax charged on a transaction is that
+	// transaction's TaxRate.
 	TaxRate *string `json:"tax_rate,omitempty"`
 
 	// Currency is the currency used by the organization.

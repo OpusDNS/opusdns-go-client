@@ -51,6 +51,12 @@ var (
 
 	// ErrServerError is returned when the server returns an internal error.
 	ErrServerError = errors.New("opusdns: server error")
+
+	// ErrDomainForwardMetricsRemoved is returned, without a request, by the
+	// deprecated DomainForwardsService metrics methods (GetMetrics,
+	// GetTimeSeries, the Get*Stats breakdowns and GetVisitsByKey): the API
+	// removed the routes they called.
+	ErrDomainForwardMetricsRemoved = errors.New("opusdns: the API removed /v1/domain-forwards/metrics; use /v1/domain-forwards/statistics")
 )
 
 // APIError represents an error response from the OpusDNS API.

@@ -408,6 +408,40 @@ func TestDomainForwardsService_DisableDomainForward(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func TestDomainForwardsService_RemovedMetricsSendNoRequest(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer server.Close()
+
+	client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
+	require.NoError(t, err)
+
+	ctx := context.Background()
+	opts := &models.DomainForwardMetricsOptions{Hostname: "example.com"} //nolint:staticcheck // the deprecated stubs are under test
+	forwards := client.DomainForwards
+
+	calls := map[string]func() (interface{}, error){
+		"GetMetrics":         func() (interface{}, error) { return forwards.GetMetrics(ctx, opts) },
+		"GetTimeSeries":      func() (interface{}, error) { return forwards.GetTimeSeries(ctx, opts) },
+		"GetGeoStats":        func() (interface{}, error) { return forwards.GetGeoStats(ctx, opts) },
+		"GetBrowserStats":    func() (interface{}, error) { return forwards.GetBrowserStats(ctx, opts) },
+		"GetPlatformStats":   func() (interface{}, error) { return forwards.GetPlatformStats(ctx, opts) },
+		"GetReferrerStats":   func() (interface{}, error) { return forwards.GetReferrerStats(ctx, opts) },
+		"GetStatusCodeStats": func() (interface{}, error) { return forwards.GetStatusCodeStats(ctx, opts) },
+		"GetUserAgentStats":  func() (interface{}, error) { return forwards.GetUserAgentStats(ctx, opts) },
+		"GetVisitsByKey": func() (interface{}, error) {
+			return forwards.GetVisitsByKey(ctx, &models.DomainForwardVisitsByKeyOptions{Grouping: models.MetricsGroupingURL}) //nolint:staticcheck // the deprecated stubs are under test
+		},
+	}
+	for name, call := range calls {
+		result, err := call()
+		assert.ErrorIs(t, err, ErrDomainForwardMetricsRemoved, name)
+		assert.Nil(t, result, name)
+	}
+}
+
 func TestDomainForwardsService_ListZones(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "GET", r.Method)

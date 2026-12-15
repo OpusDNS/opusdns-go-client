@@ -552,7 +552,11 @@ forward, err := client.DomainForwards.CreateDomainForward(ctx, &models.DomainFor
 ```
 
 `ListZones` lists the zones that have forwards, on both `DomainForwards` and
-`EmailForwards`. The client does not read forward traffic statistics yet.
+`EmailForwards`. The client does not read forward traffic statistics yet: the
+API removed `/v1/domain-forwards/metrics`, so the deprecated `GetMetrics`,
+`GetTimeSeries`, `Get*Stats` and `GetVisitsByKey` methods send no request and
+return `ErrDomainForwardMetricsRemoved`. `/v1/domain-forwards/statistics`
+replaces those routes and is not bound yet.
 
 ## Jobs (Async Batch Operations)
 
