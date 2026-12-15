@@ -555,8 +555,10 @@ func hasDeprecatedParagraph(doc *ast.CommentGroup) bool {
 	if doc == nil {
 		return false
 	}
-	for _, line := range strings.Split(doc.Text(), "\n") {
-		if strings.HasPrefix(line, "Deprecated: ") {
+	// Only a paragraph that starts with it counts; a line that merely begins
+	// with the word inside a longer paragraph does not mark anything.
+	for _, paragraph := range strings.Split(doc.Text(), "\n\n") {
+		if strings.HasPrefix(paragraph, "Deprecated: ") {
 			return true
 		}
 	}
