@@ -448,6 +448,27 @@ func TestDomainsService_UpdateDomain(t *testing.T) {
 	assert.Equal(t, "example.dk", domain.Name)
 }
 
+func TestDomainsService_UpdateDomain_Pending(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "PATCH", r.Method)
+
+		// The spec's DomainUpdatePendingResponse, answered with 202.
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = w.Write([]byte(`{"name":"example.com","request_id":"req_123","status":"update_pending"}`))
+	}))
+	defer server.Close()
+
+	client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
+	require.NoError(t, err)
+
+	domain, err := client.Domains.UpdateDomain(context.Background(), "example.com", &models.DomainUpdateRequest{
+		Statuses: []models.DomainClientStatus{models.DomainClientStatusUpdateProhibited},
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, "example.com", domain.Name)
+}
+
 func TestDomainsService_DeleteDomain(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "DELETE", r.Method)
@@ -615,6 +636,25 @@ func TestDomainsService_RenewDomain(t *testing.T) {
 		require.NoError(t, err)
 		assert.True(t, result.TransferPending())
 		assert.Equal(t, "req_123", result.RequestID)
+	})
+
+	t.Run("transfer completed", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = w.Write([]byte(`{"name":"example.com","status":"renewed","method":"transfer_in","new_expiry_date":"2028-05-01T10:15:30Z","period_extended":{"value":1,"unit":"y"},"request_id":null}`))
+		}))
+		defer server.Close()
+
+		client, err := NewClient(WithAPIKey("opk_test"), WithAPIEndpoint(server.URL))
+		require.NoError(t, err)
+
+		result, err := client.Domains.RenewDomain(context.Background(), "example.com", &models.DomainRenewRequest{
+			Period:            models.DomainPeriod{Value: 1, Unit: models.PeriodUnitYear},
+			CurrentExpiryDate: &expiresOn,
+		})
+
+		require.NoError(t, err)
+		assert.Equal(t, models.DomainRenewStatusRenewed, result.Status)
+		assert.False(t, result.TransferPending())
 	})
 
 	t.Run("pending at the connected registrar", func(t *testing.T) {
