@@ -10,22 +10,25 @@ type CustomFieldID = TypeID
 type CustomFieldType string
 
 const (
-	// CustomFieldTypeString holds a single line of text.
+	// CustomFieldTypeString holds a string; its config's max_length is at
+	// most 255.
 	CustomFieldTypeString CustomFieldType = "string"
 
-	// CustomFieldTypeText holds free text.
+	// CustomFieldTypeText holds a longer string; its config's max_length is
+	// at most 4000.
 	CustomFieldTypeText CustomFieldType = "text"
 
-	// CustomFieldTypeNumber holds a number.
+	// CustomFieldTypeNumber holds a number; its config may set min and max.
 	CustomFieldTypeNumber CustomFieldType = "number"
 
 	// CustomFieldTypeBoolean holds true or false.
 	CustomFieldTypeBoolean CustomFieldType = "boolean"
 
-	// CustomFieldTypeSelect holds one of the options in the field's config.
+	// CustomFieldTypeSelect holds one of the options in its config.
 	CustomFieldTypeSelect CustomFieldType = "select"
 
-	// CustomFieldTypePrice holds a price.
+	// CustomFieldTypePrice holds an amount and a currency, such as
+	// {"amount": "12.50", "currency": "EUR"}; its config lists the currencies.
 	CustomFieldTypePrice CustomFieldType = "price"
 )
 
