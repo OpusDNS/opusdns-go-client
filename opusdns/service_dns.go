@@ -196,10 +196,15 @@ func (s *DNSService) GetSummary(ctx context.Context) (*models.ZoneSummary, error
 	return &summary, nil
 }
 
-// PutRRSets replaces all resource record sets for a zone.
+// PutRRSets replaces all resource record sets for a zone. A nil or empty rrsets deletes
+// every user RRset of the zone.
 func (s *DNSService) PutRRSets(ctx context.Context, zoneName string, rrsets []models.RRSetCreate) error {
 	zoneName = strings.TrimSuffix(zoneName, ".")
 	path := s.client.http.BuildPath("dns", url.PathEscape(zoneName), "rrsets")
+	if rrsets == nil {
+		// nil would encode as null, which the API rejects.
+		rrsets = []models.RRSetCreate{}
+	}
 
 	req := models.RRSetUpdateRequest{RRSets: rrsets}
 

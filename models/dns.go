@@ -299,8 +299,9 @@ type RRSetPatchRequest struct {
 
 // RRSetUpdateRequest represents a request to replace all RRSets in a zone.
 type RRSetUpdateRequest struct {
-	// RRSets is the complete set of RRsets to keep for the zone.
-	RRSets []RRSetCreate `json:"rrsets,omitempty"`
+	// RRSets is the complete set of RRsets to keep for the zone. Always sent: an empty list
+	// deletes every user RRset, and the API refuses a body without the key.
+	RRSets []RRSetCreate `json:"rrsets"`
 }
 
 // DnssecRegistryPublishOutcome is the fate of the DS/DNSKEY submission to the
